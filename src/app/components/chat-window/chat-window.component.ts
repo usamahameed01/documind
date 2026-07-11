@@ -125,7 +125,7 @@ import { EmptyStateComponent } from '../empty-state/empty-state.component';
     textarea:disabled { opacity: 0.5; cursor: not-allowed; }
     .send-btn {
       width: 34px; height: 34px; flex-shrink: 0;
-      background: var(--accent); color: white;
+      background: var(--accent); color: #1A1410;
       border: none; border-radius: 8px;
       cursor: pointer; font-size: 14px;
       display: flex; align-items: center; justify-content: center;
