@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, signal } from '@angular/core';
+import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -17,10 +17,18 @@ import { CommonModule } from '@angular/common';
           (dragover)="onDragOver($event)"
           (drop)="onDrop($event)"
           (click)="fileInput.click()">
+          @if (isUploading) {
+            <div class="upload-spinner-overlay">
+              <div class="spinner"></div>
+            </div>
+          }
           <div class="upload-icon-wrap">⬆</div>
           <div class="upload-main">Drop your PDF here</div>
           <div class="upload-sub">Supports any PDF up to 50MB</div>
-          <button class="upload-btn" (click)="fileInput.click(); $event.stopPropagation()">
+          <button
+            class="upload-btn"
+            [disabled]="isUploading"
+            (click)="fileInput.click(); $event.stopPropagation()">
             ↑ Choose File
           </button>
         </div>
@@ -60,6 +68,27 @@ import { CommonModule } from '@angular/common';
       cursor: pointer;
       transition: all 0.25s;
       overflow: hidden;
+    }
+    .upload-spinner-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(12,12,12,0.6);
+      backdrop-filter: blur(2px);
+      border-radius: 14px;
+      z-index: 2;
+    }
+    .spinner {
+      width: 26px; height: 26px;
+      border: 2.5px solid rgba(245,158,11,0.2);
+      border-top-color: #F59E0B;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
     .upload-zone::before {
       content: '';
@@ -132,6 +161,7 @@ import { CommonModule } from '@angular/common';
   `]
 })
 export class UploadZoneComponent {
+  @Input() isUploading = false;
   @Output() fileSelected = new EventEmitter<File>();
   isDragging = signal(false);
   uploadedFile = signal<File | null>(null);

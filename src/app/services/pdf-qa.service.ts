@@ -24,7 +24,7 @@ export class PdfQaService {
     formData.append('session_id', sessionId);
     formData.append('question', question);
     return this.http.post<AskResponse>(`${this.apiUrl}/ask`, formData).pipe(
-      catchError(err => throwError(() => new Error(err.message || 'Question failed')))
+      catchError(err => throwError(() => err))
     );
   }
 }
