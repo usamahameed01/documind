@@ -7,7 +7,7 @@ import { CommonModule } from '@angular/common';
   imports: [CommonModule],
   template: `
     <div class="msg-wrapper" [class.user]="role === 'user'" [class.ai]="role === 'ai'">
-      <div class="msg-avatar">{{ role === 'user' ? 'U' : '🤖' }}</div>
+      <div class="msg-avatar">{{ role === 'user' ? 'U' : '✦' }}</div>
       <div class="msg-content">
         <div class="msg-label">{{ role === 'user' ? 'You' : 'DocuMind' }}</div>
         <div class="msg-bubble">
@@ -24,7 +24,7 @@ import { CommonModule } from '@angular/common';
         @if (role === 'ai' && sourcePages.length > 0 && !isLoading) {
           <div class="source-chips">
             @for (page of sourcePages; track page) {
-              <span class="chip">📄 Page {{ page }}</span>
+              <span class="chip">↗ Page {{ page }}</span>
             }
           </div>
         }
@@ -33,68 +33,66 @@ import { CommonModule } from '@angular/common';
   `,
   styles: [`
     .msg-wrapper {
-      display: flex;
-      gap: 10px;
+      display: flex; gap: 10px;
       animation: fadeSlideUp 0.2s ease;
     }
     .msg-wrapper.user { flex-direction: row-reverse; }
-
     .msg-avatar {
-      width: 32px; height: 32px;
-      border-radius: 8px;
+      width: 28px; height: 28px;
+      border-radius: 7px;
       display: flex; align-items: center; justify-content: center;
-      font-size: 14px; flex-shrink: 0; font-weight: 700;
+      font-size: 11px; font-weight: 700; flex-shrink: 0;
     }
-    .user .msg-avatar { background: var(--accent); color: #1A1410; }
-    .ai .msg-avatar { background: var(--surface2); border: 1px solid var(--border); }
-
-    .msg-content { max-width: calc(100% - 80px); }
+    .user .msg-avatar { background: var(--accent); color: #0C0C0C; }
+    .ai .msg-avatar {
+      background: var(--surface3);
+      border: 1px solid var(--border2);
+      color: var(--muted); font-size: 13px;
+    }
+    .msg-content { max-width: 75%; }
     .msg-label {
-      font-size: 10px; font-weight: 600;
-      text-transform: uppercase; letter-spacing: 0.5px;
-      margin-bottom: 4px; opacity: 0.6;
+      font-size: 9px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.8px;
+      margin-bottom: 5px; color: var(--muted);
     }
     .user .msg-label { text-align: right; }
-    .ai .msg-label { color: var(--accent); opacity: 1; }
-
+    .ai .msg-label { color: var(--accent); }
     .msg-bubble {
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 13px;
-      line-height: 1.6;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      line-height: 1.65;
       white-space: pre-wrap;
     }
     .user .msg-bubble {
-      background: var(--accent);
-      color: #1A1410;
+      background: var(--accent); color: #0C0C0C;
+      border-radius: 10px 10px 3px 10px;
       font-weight: 500;
-      border-radius: 12px 12px 4px 12px;
     }
     .ai .msg-bubble {
-      background: var(--surface2);
+      background: #141414;
       border: 1px solid var(--border);
-      border-radius: 12px 12px 12px 4px;
+      border-radius: 10px 10px 10px 3px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 12.5px;
+      font-size: 11.5px; color: #D0D0D0;
     }
-
-    .thinking-dots { display: flex; gap: 4px; padding: 4px 0; }
+    .thinking-dots { display: flex; gap: 4px; padding: 2px 0; }
     .dot {
-      width: 6px; height: 6px;
-      background: var(--accent);
-      border-radius: 50%;
+      width: 5px; height: 5px;
+      background: var(--accent); border-radius: 50%;
       animation: bounce 1.2s infinite;
     }
     .dot:nth-child(2) { animation-delay: 0.2s; }
     .dot:nth-child(3) { animation-delay: 0.4s; }
-
-    .source-chips { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .source-chips { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
     .chip {
-      font-size: 10px; font-weight: 500;
-      background: var(--accent-dim);
+      display: inline-flex; align-items: center; gap: 3px;
+      font-size: 9px; font-weight: 600;
       color: var(--accent);
-      border: 1px solid var(--accent-glow);
-      padding: 2px 8px; border-radius: 10px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-border);
+      padding: 3px 8px; border-radius: 20px;
+      letter-spacing: 0.3px;
     }
   `]
 })

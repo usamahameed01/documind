@@ -20,30 +20,29 @@ import { Component, EventEmitter, Output } from '@angular/core';
       display: flex; flex-direction: column;
       align-items: center; justify-content: center;
       text-align: center; padding: 40px 24px;
-      height: 100%; gap: 10px;
+      height: 100%; gap: 10px; flex: 1;
     }
-    .empty-icon { font-size: 48px; opacity: 0.4; }
-    .empty-title { font-size: 16px; font-weight: 600; opacity: 0.7; }
-    .empty-sub { font-size: 13px; color: var(--muted); }
+    .empty-icon { font-size: 40px; opacity: 0.25; margin-bottom: 4px; }
+    .empty-title { font-size: 15px; font-weight: 600; color: var(--text); opacity: 0.7; }
+    .empty-sub { font-size: 12px; color: var(--muted); line-height: 1.5; }
     .suggested-qs {
       display: flex; flex-direction: column;
-      gap: 8px; margin-top: 8px;
-      width: 100%; max-width: 360px;
+      gap: 6px; margin-top: 12px;
+      width: 100%; max-width: 380px;
     }
     .suggested-q {
       background: var(--surface2);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 8px;
       padding: 10px 14px;
-      font-size: 12px;
-      color: var(--text);
-      cursor: pointer;
-      text-align: left;
+      font-size: 12px; color: #AAAAAA;
+      cursor: pointer; text-align: left;
       transition: all 0.15s;
     }
     .suggested-q:hover {
-      border-color: var(--accent);
+      border-color: var(--accent-border);
       background: var(--accent-dim);
+      color: var(--text);
     }
   `]
 })

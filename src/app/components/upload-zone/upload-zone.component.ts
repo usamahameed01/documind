@@ -7,21 +7,21 @@ import { CommonModule } from '@angular/common';
   imports: [CommonModule],
   template: `
     <div class="upload-section">
-      <div class="section-label">Upload PDF</div>
+      <div class="section-label">Upload</div>
 
       @if (!uploadedFile()) {
         <div
           class="upload-zone"
           [class.active]="isDragging()"
-          (dragover)="onDragOver($event)"
           (dragleave)="isDragging.set(false)"
+          (dragover)="onDragOver($event)"
           (drop)="onDrop($event)"
           (click)="fileInput.click()">
-          <div class="upload-icon">⬆️</div>
-          <div class="upload-title">Drop your PDF here</div>
-          <div class="upload-sub">or click to browse</div>
+          <div class="upload-icon-wrap">⬆</div>
+          <div class="upload-main">Drop your PDF here</div>
+          <div class="upload-sub">Supports any PDF up to 50MB</div>
           <button class="upload-btn" (click)="fileInput.click(); $event.stopPropagation()">
-            Choose PDF
+            ↑ Choose File
           </button>
         </div>
       } @else {
@@ -50,55 +50,77 @@ import { CommonModule } from '@angular/common';
       text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;
     }
     .upload-zone {
-      border: 1.5px dashed var(--border);
+      position: relative;
+      border: 1.5px dashed var(--border2);
       border-radius: 12px;
-      padding: 20px 16px;
+      padding: 24px 16px;
       text-align: center;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.25s;
+      overflow: hidden;
+    }
+    .upload-zone::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(245,158,11,0.08) 0%, transparent 70%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
     }
     .upload-zone:hover, .upload-zone.active {
       border-color: var(--accent);
-      background: var(--accent-dim);
-      box-shadow: 0 0 20px var(--accent-glow);
     }
-    .upload-icon { font-size: 24px; margin-bottom: 8px; }
-    .upload-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
-    .upload-sub { font-size: 11px; color: var(--muted); margin-bottom: 12px; }
-    .upload-btn {
-      padding: 7px 16px;
+    .upload-zone:hover::before, .upload-zone.active::before {
+      opacity: 1;
+    }
+    .upload-zone:hover .upload-icon-wrap {
       background: var(--accent);
-      color: #1A1410;
-      border: none;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: 'Inter', sans-serif;
+      color: #0C0C0C;
+      transform: scale(1.05);
     }
-    .upload-btn:hover { opacity: 0.85; }
+    .upload-icon-wrap {
+      width: 44px; height: 44px;
+      background: var(--surface3);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 12px;
+      font-size: 18px;
+      transition: all 0.25s;
+      color: var(--muted);
+    }
+    .upload-main { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+    .upload-sub { font-size: 11px; color: var(--muted); margin-bottom: 14px; }
+    .upload-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 16px;
+      background: var(--accent); color: #0C0C0C;
+      border: none; border-radius: 7px;
+      font-size: 11px; font-weight: 700;
+      cursor: pointer; font-family: 'Inter', sans-serif;
+      letter-spacing: 0.2px;
+      transition: opacity 0.15s;
+    }
+    .upload-btn:hover { opacity: 0.9; }
     .file-card {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      display: flex; align-items: center; gap: 10px;
       background: var(--surface2);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
+      border-radius: 10px; padding: 10px 12px;
     }
-    .file-icon { font-size: 24px; }
+    .file-icon { font-size: 20px; }
     .file-info { flex: 1; min-width: 0; }
     .file-name {
-      font-size: 12px; font-weight: 600;
+      font-size: 11px; font-weight: 600;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      color: var(--text);
     }
     .file-meta { font-size: 10px; color: var(--muted); margin-top: 2px; }
     .file-status {
-      font-size: 10px; font-weight: 600;
+      font-size: 9px; font-weight: 700;
       color: var(--success);
-      background: rgba(16,185,129,0.1);
-      padding: 2px 8px; border-radius: 10px;
-      white-space: nowrap;
+      background: rgba(34, 197, 94, 0.08);
+      padding: 3px 8px; border-radius: 10px; white-space: nowrap;
     }
   `]
 })

@@ -30,28 +30,40 @@ import { RecentDoc } from '../../models/chat.models';
     </div>
   `,
   styles: [`
-    .doc-list-section { padding: 16px; }
+    .doc-list-section { padding: 14px 16px; }
     .section-label {
       font-size: 10px; font-weight: 600; color: var(--muted);
       text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;
     }
-    .empty-docs { font-size: 12px; color: var(--muted); text-align: center; padding: 16px 0; }
-    .doc-list { display: flex; flex-direction: column; gap: 6px; }
+    .empty-docs {
+      font-size: 11px; color: var(--muted);
+      text-align: center; padding: 20px 0; line-height: 1.6;
+    }
+    .doc-list { display: flex; flex-direction: column; gap: 2px; }
     .doc-item {
-      display: flex; align-items: center; gap: 8px;
+      display: flex; align-items: center; gap: 10px;
       padding: 8px 10px; border-radius: 8px;
-      cursor: pointer; transition: background 0.15s;
+      cursor: pointer; transition: all 0.15s;
       border: 1px solid transparent;
     }
     .doc-item:hover { background: var(--surface2); }
     .doc-item.active {
       background: var(--accent-dim);
-      border-color: var(--accent-glow);
+      border-color: var(--accent-border);
     }
-    .doc-emoji { font-size: 16px; flex-shrink: 0; }
+    .doc-emoji {
+      width: 30px; height: 30px;
+      background: var(--surface3);
+      border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; flex-shrink: 0;
+    }
+    .doc-item.active .doc-emoji {
+      background: rgba(245,158,11,0.1);
+    }
     .doc-info { flex: 1; min-width: 0; }
     .doc-name {
-      font-size: 12px; font-weight: 500;
+      font-size: 11px; font-weight: 500; color: #E0E0E0;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .doc-meta { font-size: 10px; color: var(--muted); margin-top: 2px; }
