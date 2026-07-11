@@ -1,11 +1,66 @@
-import { Component, signal } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { HeaderComponent } from './components/header/header.component';
+import { UploadZoneComponent } from './components/upload-zone/upload-zone.component';
+import { DocumentListComponent } from './components/document-list/document-list.component';
+import { ChatWindowComponent } from './components/chat-window/chat-window.component';
+import { ChatStoreService } from './services/chat-store.service';
+import { PdfQaService } from './services/pdf-qa.service';
+import { RecentDoc } from './models/chat.models';
 
 @Component({
   selector: 'app-root',
-  imports: [],
+  imports: [HeaderComponent, UploadZoneComponent, DocumentListComponent, ChatWindowComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
-export class App {
-  protected readonly title = signal('documind');
+export class App implements OnInit {
+  constructor(
+    protected chatStore: ChatStoreService,
+    private pdfQaService: PdfQaService
+  ) {}
+
+  ngOnInit(): void {
+    this.chatStore.loadRecentDocs();
+  }
+
+  onFileSelected(file: File): void {
+    this.pdfQaService.uploadPdf(file).subscribe({
+      next: (res) => {
+        this.chatStore.setActiveDoc(res.session_id, res.filename, res.chunks);
+        this.chatStore.switchTab('chat');
+      },
+      error: () => {
+        this.chatStore.addAiMessage('Sorry, something went wrong. Please try again.', []);
+        this.chatStore.setLoading(false);
+      }
+    });
+  }
+
+  onDocSelected(doc: RecentDoc): void {
+    this.chatStore.setActiveDoc(doc.sessionId, doc.filename, doc.chunks);
+    this.chatStore.switchTab('chat');
+  }
+
+  onMessageSent(text: string): void {
+    this.chatStore.addUserMessage(text);
+    this.chatStore.setLoading(true);
+
+    const sessionId = this.chatStore.activeSessionId();
+    if (!sessionId) {
+      this.chatStore.addAiMessage('Sorry, something went wrong. Please try again.', []);
+      this.chatStore.setLoading(false);
+      return;
+    }
+
+    this.pdfQaService.askQuestion(sessionId, text).subscribe({
+      next: (res) => {
+        this.chatStore.addAiMessage(res.answer, res.source_pages);
+        this.chatStore.setLoading(false);
+      },
+      error: () => {
+        this.chatStore.addAiMessage('Sorry, something went wrong. Please try again.', []);
+        this.chatStore.setLoading(false);
+      }
+    });
+  }
 }

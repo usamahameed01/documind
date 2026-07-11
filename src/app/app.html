@@ -1,5 +1,39 @@
-<div class="flex items-center justify-center h-screen" style="background: var(--bg); color: var(--text);">
-  <h1 style="font-family: Inter; font-size: 24px;">
-    Docu<span style="color: var(--accent);">Mind</span>
-  </h1>
+<div class="app-shell">
+  <app-header />
+
+  @if (chatStore.activeMobileTab(); as tab) {
+    <div class="mobile-tab-bar">
+      <button
+        class="tab-btn"
+        [class.active]="tab === 'documents'"
+        (click)="chatStore.switchTab('documents')">
+        📂 Documents
+      </button>
+      <button
+        class="tab-btn"
+        [class.active]="tab === 'chat'"
+        (click)="chatStore.switchTab('chat')">
+        💬 Chat
+      </button>
+    </div>
+  }
+
+  <div class="app-body">
+    <aside class="left-panel" [class.mobile-hidden]="chatStore.activeMobileTab() !== 'documents'">
+      <app-upload-zone (fileSelected)="onFileSelected($event)" />
+      <app-document-list
+        [docs]="chatStore.recentDocs()"
+        [activeSessionId]="chatStore.activeSessionId()"
+        (docSelected)="onDocSelected($event)" />
+    </aside>
+
+    <main class="right-panel" [class.mobile-hidden]="chatStore.activeMobileTab() !== 'chat'">
+      <app-chat-window
+        [messages]="chatStore.messages()"
+        [isLoading]="chatStore.isLoading()"
+        [docName]="chatStore.activeDocName()"
+        [chunkCount]="chatStore.activeChunkCount()"
+        (messageSent)="onMessageSent($event)" />
+    </main>
+  </div>
 </div>
