@@ -14,11 +14,15 @@ import { EmptyStateComponent } from '../empty-state/empty-state.component';
     <div class="chat-panel">
       <div class="chat-header">
         <div class="chat-header-info">
-          <div class="chat-doc-name">{{ docName || 'No document selected' }}</div>
-          @if (chunkCount > 0) {
-            <div class="chat-chunk-badge">{{ chunkCount }} chunks indexed</div>
-          }
+          <div class="chat-doc-icon">📄</div>
+          <div>
+            <div class="chat-doc-name">{{ docName || 'No document selected' }}</div>
+            <div class="chat-doc-sub">{{ docName ? 'Ready to answer questions' : 'Upload a PDF to get started' }}</div>
+          </div>
         </div>
+        @if (chunkCount > 0) {
+          <div class="chat-chunk-badge">{{ chunkCount }} chunks indexed</div>
+        }
       </div>
 
       <div class="messages-area" #messagesArea>
@@ -68,75 +72,77 @@ import { EmptyStateComponent } from '../empty-state/empty-state.component';
     </div>
   `,
   styles: [`
-    .chat-panel {
-      display: flex; flex-direction: column;
-      height: 100%; overflow: hidden;
-    }
+    .chat-panel { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
     .chat-header {
-      padding: 12px 24px;
-      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px; height: 52px;
       background: var(--surface);
-      display: flex; align-items: center;
-      min-height: 52px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
     }
-    .chat-doc-name { font-size: 13px; font-weight: 600; }
+    .chat-header-info { display: flex; align-items: center; gap: 10px; }
+    .chat-doc-icon {
+      width: 26px; height: 26px;
+      background: var(--accent-dim);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px;
+    }
+    .chat-doc-name { font-size: 13px; font-weight: 600; color: var(--text); }
+    .chat-doc-sub { font-size: 10px; color: var(--muted); margin-top: 1px; }
     .chat-chunk-badge {
-      font-size: 10px; color: var(--muted);
-      background: var(--surface2);
-      padding: 2px 8px; border-radius: 10px;
-      margin-top: 4px; display: inline-block;
+      font-size: 10px; font-weight: 500; color: var(--muted);
+      background: var(--surface2); border: 1px solid var(--border);
+      padding: 3px 10px; border-radius: 20px;
     }
     .messages-area {
-      flex: 1; overflow-y: auto;
-      padding: 20px;
+      flex: 1; overflow-y: auto; padding: 24px;
       -webkit-overflow-scrolling: touch;
+      display: flex; flex-direction: column;
     }
-    .messages-area::-webkit-scrollbar { width: 4px; }
-    .messages-area::-webkit-scrollbar-thumb {
-      background: var(--border); border-radius: 4px;
-    }
-    .messages-list { display: flex; flex-direction: column; gap: 16px; }
+    .messages-area::-webkit-scrollbar { width: 3px; }
+    .messages-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    .messages-list { display: flex; flex-direction: column; gap: 20px; }
     .input-area {
-      padding: 12px 20px;
+      padding: 12px 20px 16px;
       border-top: 1px solid var(--border);
       background: var(--surface);
+      flex-shrink: 0;
     }
     .input-wrapper {
       display: flex; gap: 8px; align-items: flex-end;
       background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 12px;
+      border: 1px solid var(--border2);
+      border-radius: 10px; padding: 9px 12px;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
     .input-wrapper.focused {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-glow);
+      border-color: var(--accent-border);
+      box-shadow: 0 0 0 3px var(--accent-dim);
     }
     textarea {
       flex: 1; background: transparent; border: none;
       outline: none; color: var(--text);
       font-family: 'Inter', sans-serif;
-      font-size: 13px; resize: none;
-      max-height: 120px; line-height: 1.5;
-      min-height: 20px;
+      font-size: 12.5px; resize: none;
+      max-height: 120px; line-height: 1.5; min-height: 18px;
     }
-    textarea::placeholder { color: var(--muted); }
-    textarea:disabled { opacity: 0.5; cursor: not-allowed; }
+    textarea::placeholder { color: var(--muted2); }
+    textarea:disabled { opacity: 0.4; cursor: not-allowed; }
     .send-btn {
-      width: 34px; height: 34px; flex-shrink: 0;
-      background: var(--accent); color: #1A1410;
-      border: none; border-radius: 8px;
-      cursor: pointer; font-size: 14px;
+      width: 32px; height: 32px; flex-shrink: 0;
+      background: var(--accent); color: #0C0C0C;
+      border: none; border-radius: 7px;
+      cursor: pointer; font-size: 13px; font-weight: 700;
       display: flex; align-items: center; justify-content: center;
-      transition: opacity 0.2s, transform 0.1s;
+      transition: all 0.15s;
     }
-    .send-btn:hover:not(:disabled) { opacity: 0.85; }
-    .send-btn:active:not(:disabled) { transform: scale(0.95); }
-    .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .send-btn:hover:not(:disabled) { opacity: 0.9; transform: scale(1.03); }
+    .send-btn:active:not(:disabled) { transform: scale(0.97); }
+    .send-btn:disabled { opacity: 0.3; cursor: not-allowed; }
     .input-hint {
-      font-size: 10px; color: var(--muted);
-      text-align: center; margin-top: 6px;
+      font-size: 9px; color: var(--muted2);
+      text-align: center; margin-top: 8px; letter-spacing: 0.2px;
     }
   `]
 })

@@ -6,12 +6,13 @@ import { Component } from '@angular/core';
   template: `
     <header class="app-header">
       <div class="logo">
-        <span class="logo-icon">📜</span>
-        <div class="logo-text">
-          <span class="logo-docu">Docu</span><span class="logo-mind">Mind</span>
-        </div>
+        <div class="logo-mark">📄</div>
+        <div class="logo-text">Docu<span>Mind</span></div>
       </div>
-      <div class="logo-badge">AI-Powered PDF Assistant</div>
+      <div class="header-right">
+        <span class="header-label">AI PDF Assistant</span>
+        <span class="status-dot"></span>
+      </div>
     </header>
   `,
   styles: [`
@@ -20,26 +21,37 @@ import { Component } from '@angular/core';
       align-items: center;
       justify-content: space-between;
       padding: 0 24px;
-      height: 60px;
+      height: 56px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
       z-index: 100;
+      flex-shrink: 0;
     }
-    .logo { display: flex; align-items: center; gap: 10px; }
-    .logo-icon { font-size: 20px; }
-    .logo-text { font-family: 'DM Serif Display', serif; font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
-    .logo-docu { color: var(--text); }
-    .logo-mind { color: var(--accent); }
-    .logo-badge {
-      font-size: 11px;
-      font-weight: 500;
-      background: var(--accent-dim);
-      color: var(--accent);
-      border: 1px solid var(--accent-glow);
-      padding: 3px 10px;
-      border-radius: 20px;
+    .logo { display: flex; align-items: center; gap: 8px; }
+    .logo-mark {
+      width: 28px; height: 28px;
+      background: var(--accent);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; flex-shrink: 0;
+    }
+    .logo-text {
+      font-size: 15px; font-weight: 700;
+      letter-spacing: -0.5px; color: var(--text);
+    }
+    .logo-text span { color: var(--accent); }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .header-label {
+      font-size: 10px; font-weight: 600;
+      color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .status-dot {
+      width: 6px; height: 6px;
+      background: var(--success);
+      border-radius: 50%;
+      box-shadow: 0 0 6px var(--success);
     }
   `]
 })
