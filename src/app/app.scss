@@ -19,11 +19,15 @@
   min-height: 0;
   display: grid;
   grid-template-columns: 280px 1fr;
+  position: relative;
+  z-index: 1;
 }
 
 .left-panel {
-  background: var(--surface);
-  border-right: 1px solid var(--border);
+  background: rgba(17,17,17,0.5);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-right: 1px solid rgba(255,255,255,0.06);
   overflow-y: auto;
 }
 

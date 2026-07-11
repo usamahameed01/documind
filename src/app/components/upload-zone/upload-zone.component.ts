@@ -51,8 +51,10 @@ import { CommonModule } from '@angular/common';
     }
     .upload-zone {
       position: relative;
-      border: 1.5px dashed var(--border2);
-      border-radius: 12px;
+      background: rgba(255,255,255,0.02);
+      border: 1.5px dashed rgba(255,255,255,0.12);
+      backdrop-filter: blur(8px);
+      border-radius: 14px;
       padding: 24px 16px;
       text-align: center;
       cursor: pointer;
@@ -69,20 +71,24 @@ import { CommonModule } from '@angular/common';
       pointer-events: none;
     }
     .upload-zone:hover, .upload-zone.active {
-      border-color: var(--accent);
+      border-color: rgba(245,158,11,0.5);
+      background: rgba(245,158,11,0.04);
     }
     .upload-zone:hover::before, .upload-zone.active::before {
       opacity: 1;
     }
     .upload-zone:hover .upload-icon-wrap {
-      background: var(--accent);
+      background: #F59E0B;
       color: #0C0C0C;
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(245,158,11,0.35);
       transform: scale(1.05);
     }
     .upload-icon-wrap {
       width: 44px; height: 44px;
-      background: var(--surface3);
-      border-radius: 10px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 11px;
       display: flex; align-items: center; justify-content: center;
       margin: 0 auto 12px;
       font-size: 18px;
@@ -94,8 +100,9 @@ import { CommonModule } from '@angular/common';
     .upload-btn {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 7px 16px;
-      background: var(--accent); color: #0C0C0C;
-      border: none; border-radius: 7px;
+      background: linear-gradient(135deg, #F59E0B, #E8940A); color: #0C0C0C;
+      border: none; border-radius: 8px;
+      box-shadow: 0 4px 14px rgba(245,158,11,0.3);
       font-size: 11px; font-weight: 700;
       cursor: pointer; font-family: 'Inter', sans-serif;
       letter-spacing: 0.2px;
