@@ -24,14 +24,17 @@ export class App implements OnInit {
   }
 
   onFileSelected(file: File): void {
+    this.chatStore.setLoading(true);
     this.pdfQaService.uploadPdf(file).subscribe({
       next: (res) => {
         this.chatStore.setActiveDoc(res.session_id, res.filename, res.chunks);
         this.chatStore.switchTab('chat');
-      },
-      error: () => {
-        this.chatStore.addAiMessage('Sorry, something went wrong. Please try again.', []);
         this.chatStore.setLoading(false);
+      },
+      error: (err) => {
+        console.error('Upload failed:', err);
+        this.chatStore.setLoading(false);
+        alert('Failed to upload PDF. Please make sure the backend is running on localhost:8000');
       }
     });
   }
@@ -41,24 +44,24 @@ export class App implements OnInit {
     this.chatStore.switchTab('chat');
   }
 
-  onMessageSent(text: string): void {
-    this.chatStore.addUserMessage(text);
+  onMessageSent(question: string): void {
+    const sessionId = this.chatStore.activeSessionId();
+    if (!sessionId) return;
+
+    this.chatStore.addUserMessage(question);
     this.chatStore.setLoading(true);
 
-    const sessionId = this.chatStore.activeSessionId();
-    if (!sessionId) {
-      this.chatStore.addAiMessage('Sorry, something went wrong. Please try again.', []);
-      this.chatStore.setLoading(false);
-      return;
-    }
-
-    this.pdfQaService.askQuestion(sessionId, text).subscribe({
+    this.pdfQaService.askQuestion(sessionId, question).subscribe({
       next: (res) => {
         this.chatStore.addAiMessage(res.answer, res.source_pages);
         this.chatStore.setLoading(false);
       },
-      error: () => {
-        this.chatStore.addAiMessage('Sorry, something went wrong. Please try again.', []);
+      error: (err) => {
+        console.error('Ask failed:', err);
+        const message = err?.status === 404
+          ? 'This document session may have expired. Please re-upload.'
+          : 'Sorry, something went wrong. Please try again.';
+        this.chatStore.addAiMessage(message, []);
         this.chatStore.setLoading(false);
       }
     });
