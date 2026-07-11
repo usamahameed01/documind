@@ -39,14 +39,18 @@ import { CommonModule } from '@angular/common';
     .msg-wrapper.user { flex-direction: row-reverse; }
     .msg-avatar {
       width: 28px; height: 28px;
-      border-radius: 7px;
+      border-radius: 8px;
       display: flex; align-items: center; justify-content: center;
       font-size: 11px; font-weight: 700; flex-shrink: 0;
     }
-    .user .msg-avatar { background: var(--accent); color: #0C0C0C; }
+    .user .msg-avatar {
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      box-shadow: 0 4px 10px rgba(245,158,11,0.25);
+      color: #0C0C0C;
+    }
     .ai .msg-avatar {
-      background: var(--surface3);
-      border: 1px solid var(--border2);
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
       color: var(--muted); font-size: 13px;
     }
     .msg-content { max-width: 75%; }
@@ -59,20 +63,23 @@ import { CommonModule } from '@angular/common';
     .ai .msg-label { color: var(--accent); }
     .msg-bubble {
       padding: 11px 14px;
-      border-radius: 10px;
+      border-radius: 12px;
       font-size: 12.5px;
       line-height: 1.65;
       white-space: pre-wrap;
     }
     .user .msg-bubble {
-      background: var(--accent); color: #0C0C0C;
-      border-radius: 10px 10px 3px 10px;
+      background: linear-gradient(135deg, #F59E0B, #E8940A); color: #0C0C0C;
+      border-radius: 12px 12px 3px 12px;
+      box-shadow: 0 4px 14px rgba(245,158,11,0.2);
       font-weight: 500;
     }
     .ai .msg-bubble {
-      background: #141414;
-      border: 1px solid var(--border);
-      border-radius: 10px 10px 10px 3px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 12px 12px 12px 3px;
       font-family: 'JetBrains Mono', monospace;
       font-size: 11.5px; color: #D0D0D0;
     }
@@ -89,8 +96,9 @@ import { CommonModule } from '@angular/common';
       display: inline-flex; align-items: center; gap: 3px;
       font-size: 9px; font-weight: 600;
       color: var(--accent);
-      background: var(--accent-dim);
-      border: 1px solid var(--accent-border);
+      background: rgba(245,158,11,0.08);
+      border: 1px solid rgba(245,158,11,0.18);
+      backdrop-filter: blur(6px);
       padding: 3px 8px; border-radius: 20px;
       letter-spacing: 0.3px;
     }

@@ -76,15 +76,18 @@ import { EmptyStateComponent } from '../empty-state/empty-state.component';
     .chat-header {
       display: flex; align-items: center; justify-content: space-between;
       padding: 0 24px; height: 52px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
+      background: rgba(17,17,17,0.5);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
       flex-shrink: 0;
     }
     .chat-header-info { display: flex; align-items: center; gap: 10px; }
     .chat-doc-icon {
       width: 26px; height: 26px;
-      background: var(--accent-dim);
-      border-radius: 6px;
+      background: rgba(245,158,11,0.12);
+      border: 1px solid rgba(245,158,11,0.15);
+      border-radius: 7px;
       display: flex; align-items: center; justify-content: center;
       font-size: 12px;
     }
@@ -92,7 +95,8 @@ import { EmptyStateComponent } from '../empty-state/empty-state.component';
     .chat-doc-sub { font-size: 10px; color: var(--muted); margin-top: 1px; }
     .chat-chunk-badge {
       font-size: 10px; font-weight: 500; color: var(--muted);
-      background: var(--surface2); border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(8px);
       padding: 3px 10px; border-radius: 20px;
     }
     .messages-area {
@@ -105,20 +109,23 @@ import { EmptyStateComponent } from '../empty-state/empty-state.component';
     .messages-list { display: flex; flex-direction: column; gap: 20px; }
     .input-area {
       padding: 12px 20px 16px;
-      border-top: 1px solid var(--border);
-      background: var(--surface);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      background: rgba(17,17,17,0.5);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       flex-shrink: 0;
     }
     .input-wrapper {
       display: flex; gap: 8px; align-items: flex-end;
-      background: var(--surface2);
-      border: 1px solid var(--border2);
-      border-radius: 10px; padding: 9px 12px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 12px; padding: 9px 12px;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
     .input-wrapper.focused {
-      border-color: var(--accent-border);
-      box-shadow: 0 0 0 3px var(--accent-dim);
+      border-color: rgba(245,158,11,0.4);
+      box-shadow: 0 0 0 3px rgba(245,158,11,0.08);
     }
     textarea {
       flex: 1; background: transparent; border: none;
@@ -131,8 +138,9 @@ import { EmptyStateComponent } from '../empty-state/empty-state.component';
     textarea:disabled { opacity: 0.4; cursor: not-allowed; }
     .send-btn {
       width: 32px; height: 32px; flex-shrink: 0;
-      background: var(--accent); color: #0C0C0C;
-      border: none; border-radius: 7px;
+      background: linear-gradient(135deg, #F59E0B, #E8940A); color: #0C0C0C;
+      border: none; border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(245,158,11,0.3);
       cursor: pointer; font-size: 13px; font-weight: 700;
       display: flex; align-items: center; justify-content: center;
       transition: all 0.15s;

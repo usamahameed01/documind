@@ -42,24 +42,27 @@ import { RecentDoc } from '../../models/chat.models';
     .doc-list { display: flex; flex-direction: column; gap: 2px; }
     .doc-item {
       display: flex; align-items: center; gap: 10px;
-      padding: 8px 10px; border-radius: 8px;
+      padding: 8px 10px; border-radius: 10px;
       cursor: pointer; transition: all 0.15s;
       border: 1px solid transparent;
     }
-    .doc-item:hover { background: var(--surface2); }
+    .doc-item:hover { background: rgba(255,255,255,0.04); }
     .doc-item.active {
-      background: var(--accent-dim);
-      border-color: var(--accent-border);
+      background: rgba(245,158,11,0.08);
+      border-color: rgba(245,158,11,0.25);
+      backdrop-filter: blur(10px);
     }
     .doc-emoji {
       width: 30px; height: 30px;
-      background: var(--surface3);
-      border-radius: 7px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 8px;
       display: flex; align-items: center; justify-content: center;
       font-size: 13px; flex-shrink: 0;
     }
     .doc-item.active .doc-emoji {
-      background: rgba(245,158,11,0.1);
+      background: rgba(245,158,11,0.15);
+      border-color: rgba(245,158,11,0.2);
     }
     .doc-info { flex: 1; min-width: 0; }
     .doc-name {

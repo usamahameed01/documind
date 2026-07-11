@@ -22,8 +22,10 @@ import { Component } from '@angular/core';
       justify-content: space-between;
       padding: 0 24px;
       height: 56px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
+      background: rgba(17,17,17,0.6);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
       position: sticky;
       top: 0;
       z-index: 100;
@@ -32,7 +34,8 @@ import { Component } from '@angular/core';
     .logo { display: flex; align-items: center; gap: 8px; }
     .logo-mark {
       width: 28px; height: 28px;
-      background: var(--accent);
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      box-shadow: 0 4px 12px rgba(245,158,11,0.3);
       border-radius: 6px;
       display: flex; align-items: center; justify-content: center;
       font-size: 14px; flex-shrink: 0;
