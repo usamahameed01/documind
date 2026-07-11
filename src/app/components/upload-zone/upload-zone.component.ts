@@ -68,7 +68,7 @@ import { CommonModule } from '@angular/common';
     .upload-btn {
       padding: 7px 16px;
       background: var(--accent);
-      color: white;
+      color: #1A1410;
       border: none;
       border-radius: 8px;
       font-size: 12px;

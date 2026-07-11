@@ -3,17 +3,17 @@
 @tailwind utilities;
 
 :root {
-  --bg: #0A0F1E;
-  --surface: #131929;
-  --surface2: #1E2640;
-  --border: #2A3354;
-  --accent: #6366F1;
-  --accent-dim: rgba(99, 102, 241, 0.08);
-  --accent-glow: rgba(99, 102, 241, 0.25);
-  --text: #F0F4FF;
-  --muted: #8892B0;
-  --success: #10B981;
-  --error: #EF4444;
+  --bg: #1A1410;
+  --surface: #231C15;
+  --surface2: #2E2318;
+  --border: #3D2E1E;
+  --accent: #D4924A;
+  --accent-dim: rgba(212, 146, 74, 0.08);
+  --accent-glow: rgba(212, 146, 74, 0.20);
+  --text: #F5EDD8;
+  --muted: #9A8670;
+  --success: #7EB87A;
+  --error: #E07070;
 }
 
 * {

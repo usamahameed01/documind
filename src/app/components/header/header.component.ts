@@ -6,7 +6,7 @@ import { Component } from '@angular/core';
   template: `
     <header class="app-header">
       <div class="logo">
-        <span class="logo-icon">📄</span>
+        <span class="logo-icon">📜</span>
         <div class="logo-text">
           <span class="logo-docu">Docu</span><span class="logo-mind">Mind</span>
         </div>
@@ -29,7 +29,7 @@ import { Component } from '@angular/core';
     }
     .logo { display: flex; align-items: center; gap: 10px; }
     .logo-icon { font-size: 20px; }
-    .logo-text { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+    .logo-text { font-family: 'DM Serif Display', serif; font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
     .logo-docu { color: var(--text); }
     .logo-mind { color: var(--accent); }
     .logo-badge {

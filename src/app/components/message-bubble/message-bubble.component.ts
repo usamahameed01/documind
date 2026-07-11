@@ -45,7 +45,7 @@ import { CommonModule } from '@angular/common';
       display: flex; align-items: center; justify-content: center;
       font-size: 14px; flex-shrink: 0; font-weight: 700;
     }
-    .user .msg-avatar { background: var(--accent); color: white; }
+    .user .msg-avatar { background: var(--accent); color: #1A1410; }
     .ai .msg-avatar { background: var(--surface2); border: 1px solid var(--border); }
 
     .msg-content { max-width: calc(100% - 80px); }
@@ -66,7 +66,8 @@ import { CommonModule } from '@angular/common';
     }
     .user .msg-bubble {
       background: var(--accent);
-      color: white;
+      color: #1A1410;
+      font-weight: 500;
       border-radius: 12px 12px 4px 12px;
     }
     .ai .msg-bubble {
