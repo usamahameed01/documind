@@ -1,0 +1,20 @@
+<svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+  <rect width="120" height="120" rx="26" fill="#1A1A1A"/>
+
+  <!-- document lines icon, centered -->
+  <rect x="30" y="34" width="60" height="8" rx="4" fill="#F59E0B"/>
+  <rect x="30" y="50" width="44" height="8" rx="4" fill="#F59E0B"/>
+  <rect x="30" y="66" width="52" height="8" rx="4" fill="#F59E0B"/>
+  <rect x="30" y="82" width="34" height="8" rx="4" fill="#F59E0B"/>
+
+  <!-- circular chat badge, bottom-right, overlapping -->
+  <circle cx="90" cy="90" r="26" fill="#0C0C0C"/>
+  <circle cx="90" cy="90" r="26" fill="none" stroke="#1A1A1A" stroke-width="4"/>
+
+  <!-- chat bubble inside badge -->
+  <path d="M77 82 H103 C105.2 82 107 83.8 107 86 V95 C107 97.2 105.2 99 103 99 H92 L85 105 L87 99 H77 C74.8 99 73 97.2 73 95 V86 C73 83.8 74.8 82 77 82 Z"
+        fill="#F59E0B"/>
+  <circle cx="82" cy="90.5" r="2.1" fill="#0C0C0C"/>
+  <circle cx="90" cy="90.5" r="2.1" fill="#0C0C0C"/>
+  <circle cx="98" cy="90.5" r="2.1" fill="#0C0C0C"/>
+</svg>

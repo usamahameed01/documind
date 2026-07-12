@@ -10,6 +10,7 @@ import { EmptyStateComponent } from '../empty-state/empty-state.component';
   selector: 'app-chat-window',
   standalone: true,
   imports: [CommonModule, FormsModule, MessageBubbleComponent, EmptyStateComponent],
+  host: { style: 'display: block; height: 100%;' },
   template: `
     <div class="chat-panel">
       <div class="chat-header">
@@ -72,7 +73,7 @@ import { EmptyStateComponent } from '../empty-state/empty-state.component';
     </div>
   `,
   styles: [`
-    .chat-panel { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+    .chat-panel { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; }
     .chat-header {
       display: flex; align-items: center; justify-content: space-between;
       padding: 0 24px; height: 52px;
@@ -100,7 +101,7 @@ import { EmptyStateComponent } from '../empty-state/empty-state.component';
       padding: 3px 10px; border-radius: 20px;
     }
     .messages-area {
-      flex: 1; overflow-y: auto; padding: 24px;
+      flex: 1; min-height: 0; overflow-y: auto; padding: 24px;
       -webkit-overflow-scrolling: touch;
       display: flex; flex-direction: column;
     }
