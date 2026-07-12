@@ -1,0 +1,59 @@
+<div class="chat-panel">
+  <div class="chat-header">
+    <div class="chat-header-info">
+      <div class="chat-doc-icon">📄</div>
+      <div>
+        <div class="chat-doc-name">{{ docName || 'No document selected' }}</div>
+        <div class="chat-doc-sub">{{ docName ? 'Ready to answer questions' : 'Upload a PDF to get started' }}</div>
+      </div>
+    </div>
+    @if (chunkCount > 0) {
+      <div class="chat-chunk-badge">{{ chunkCount }} chunks indexed</div>
+    }
+  </div>
+
+  <div class="messages-area" #messagesArea>
+    @if (messages.length === 0 && !isLoading) {
+      <app-empty-state (questionSelected)="onSuggestedQuestion($event)" />
+    } @else {
+      <div class="messages-list">
+        @for (msg of messages; track msg.id) {
+          <app-message-bubble
+            [role]="msg.role"
+            [text]="msg.text"
+            [sourcePages]="msg.sourcePages || []"
+            [isLoading]="false" />
+        }
+        @if (isLoading) {
+          <app-message-bubble
+            role="ai"
+            text=""
+            [sourcePages]="[]"
+            [isLoading]="true" />
+        }
+      </div>
+    }
+  </div>
+
+  <div class="input-area">
+    <div class="input-wrapper" [class.focused]="isFocused()">
+      <textarea
+        [(ngModel)]="inputText"
+        placeholder="Ask a question about your PDF..."
+        rows="1"
+        [disabled]="isLoading || !docName"
+        (keydown)="onKeydown($event)"
+        (input)="autoResize($event)"
+        (focus)="isFocused.set(true)"
+        (blur)="isFocused.set(false)">
+      </textarea>
+      <button
+        class="send-btn"
+        [disabled]="isLoading || !inputText.trim() || !docName"
+        (click)="sendMessage()">
+        ➤
+      </button>
+    </div>
+    <div class="input-hint">Enter to send · Shift+Enter for new line</div>
+  </div>
+</div>

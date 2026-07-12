@@ -1,0 +1,10 @@
+<div class="empty-state">
+  <div class="empty-icon">💬</div>
+  <div class="empty-title">Ask your PDF anything</div>
+  <div class="empty-sub">Upload a document and start asking questions</div>
+  <div class="suggested-qs">
+    @for (q of suggestions; track q) {
+      <div class="suggested-q" (click)="questionSelected.emit(q)">{{ q }}</div>
+    }
+  </div>
+</div>

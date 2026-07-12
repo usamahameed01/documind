@@ -1,0 +1,21 @@
+<div class="doc-list-section">
+  <div class="section-label">Recent Documents</div>
+  @if (docs.length === 0) {
+    <div class="empty-docs">No documents yet. Upload a PDF to start.</div>
+  } @else {
+    <div class="doc-list">
+      @for (doc of docs; track doc.sessionId) {
+        <div
+          class="doc-item"
+          [class.active]="activeSessionId === doc.sessionId"
+          (click)="docSelected.emit(doc)">
+          <span class="doc-emoji">📄</span>
+          <div class="doc-info">
+            <div class="doc-name">{{ doc.filename }}</div>
+            <div class="doc-meta">{{ doc.chunks }} chunks</div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
