@@ -1,0 +1,53 @@
+<div class="upload-section">
+  <div class="section-label">Upload</div>
+
+  @if (!uploadedFile()) {
+    <div
+      class="upload-zone"
+      [class.active]="isDragging()"
+      (dragleave)="isDragging.set(false)"
+      (dragover)="onDragOver($event)"
+      (drop)="onDrop($event)"
+      (click)="fileInput.click()">
+      @if (isUploading) {
+        <div class="upload-spinner-overlay">
+          <div class="spinner"></div>
+        </div>
+      }
+      <div class="upload-icon-wrap">⬆</div>
+      <div class="upload-main">Drop your PDF here</div>
+      <div class="upload-sub">Supports any PDF up to 50MB</div>
+      <button
+        class="upload-btn"
+        [disabled]="isUploading"
+        (click)="fileInput.click(); $event.stopPropagation()">
+        ↑ Choose File
+      </button>
+    </div>
+    <div class="demo-notice">
+      📌 Demo limits: 1 upload · 5 questions per day · max 5MB · max 10 pages
+    </div>
+  } @else {
+    <div class="file-card">
+      <div class="file-icon">📄</div>
+      <div class="file-info">
+        <div class="file-name">{{ uploadedFile()!.name }}</div>
+        <div class="file-meta">Selected</div>
+      </div>
+      <div class="file-status">✓ Ready</div>
+    </div>
+  }
+
+  <input
+    #fileInput
+    type="file"
+    accept=".pdf"
+    style="display:none"
+    (change)="onFileSelected($event)" />
+
+  @if (errorMessage) {
+    <div class="upload-error">
+      ⚠️ {{ errorMessage }}
+    </div>
+  }
+</div>
