@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { HeaderComponent } from './components/header/header.component';
 import { UploadZoneComponent } from './components/upload-zone/upload-zone.component';
 import { DocumentListComponent } from './components/document-list/document-list.component';
@@ -14,6 +14,8 @@ import { RecentDoc } from './models/chat.models';
   styleUrl: './app.scss'
 })
 export class App implements OnInit {
+  uploadErrorMsg = signal<string | null>(null);
+
   constructor(
     protected chatStore: ChatStoreService,
     private pdfQaService: PdfQaService
@@ -24,6 +26,7 @@ export class App implements OnInit {
   }
 
   onFileSelected(file: File): void {
+    this.uploadErrorMsg.set(null);
     this.chatStore.setLoading(true);
     this.pdfQaService.uploadPdf(file).subscribe({
       next: (res) => {
@@ -31,10 +34,9 @@ export class App implements OnInit {
         this.chatStore.switchTab('chat');
         this.chatStore.setLoading(false);
       },
-      error: (err) => {
-        console.error('Upload failed:', err);
+      error: (err: Error) => {
+        this.uploadErrorMsg.set(err.message);
         this.chatStore.setLoading(false);
-        alert('Failed to upload PDF. Please make sure the backend is running on localhost:8000');
       }
     });
   }
@@ -56,12 +58,8 @@ export class App implements OnInit {
         this.chatStore.addAiMessage(res.answer, res.source_pages);
         this.chatStore.setLoading(false);
       },
-      error: (err) => {
-        console.error('Ask failed:', err);
-        const message = err?.status === 404
-          ? 'This document session may have expired. Please re-upload.'
-          : 'Sorry, something went wrong. Please try again.';
-        this.chatStore.addAiMessage(message, []);
+      error: (err: Error) => {
+        this.chatStore.addAiMessage(err.message, []);
         this.chatStore.setLoading(false);
       }
     });

@@ -32,6 +32,9 @@ import { CommonModule } from '@angular/common';
             ↑ Choose File
           </button>
         </div>
+        <div class="demo-notice">
+          📌 Demo limits: 1 upload · 5 questions per day · max 5MB · max 10 pages
+        </div>
       } @else {
         <div class="file-card">
           <div class="file-icon">📄</div>
@@ -49,6 +52,12 @@ import { CommonModule } from '@angular/common';
         accept=".pdf"
         style="display:none"
         (change)="onFileSelected($event)" />
+
+      @if (errorMessage) {
+        <div class="upload-error">
+          ⚠️ {{ errorMessage }}
+        </div>
+      }
     </div>
   `,
   styles: [`
@@ -158,10 +167,38 @@ import { CommonModule } from '@angular/common';
       background: rgba(34, 197, 94, 0.08);
       padding: 3px 8px; border-radius: 10px; white-space: nowrap;
     }
+    .demo-notice {
+      margin-top: 10px;
+      font-size: 10px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+    .upload-error {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      border-radius: 8px;
+      font-size: 11px;
+      color: #EF4444;
+      line-height: 1.5;
+    }
   `]
 })
 export class UploadZoneComponent {
   @Input() isUploading = false;
+  @Input() set errorMessage(msg: string | null) {
+    this._errorMessage = msg;
+    if (msg) {
+      this.uploadedFile.set(null);
+    }
+  }
+  get errorMessage(): string | null {
+    return this._errorMessage;
+  }
+  private _errorMessage: string | null = null;
+
   @Output() fileSelected = new EventEmitter<File>();
   isDragging = signal(false);
   uploadedFile = signal<File | null>(null);

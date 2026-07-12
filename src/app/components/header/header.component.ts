@@ -6,7 +6,7 @@ import { Component } from '@angular/core';
   template: `
     <header class="app-header">
       <div class="logo">
-        <div class="logo-mark">📄</div>
+        <img class="logo-mark" src="favicon.svg" alt="DocuMind logo" width="28" height="28">
         <div class="logo-text">Docu<span>Mind</span></div>
       </div>
       <div class="header-right">
@@ -34,11 +34,9 @@ import { Component } from '@angular/core';
     .logo { display: flex; align-items: center; gap: 8px; }
     .logo-mark {
       width: 28px; height: 28px;
-      background: linear-gradient(135deg, #F59E0B, #D97706);
-      box-shadow: 0 4px 12px rgba(245,158,11,0.3);
       border-radius: 6px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 14px; flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(245,158,11,0.3);
+      flex-shrink: 0;
     }
     .logo-text {
       font-size: 15px; font-weight: 700;
