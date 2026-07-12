@@ -22,6 +22,7 @@
     <aside class="left-panel" [class.mobile-hidden]="chatStore.activeMobileTab() !== 'documents'">
       <app-upload-zone
         [isUploading]="chatStore.isLoading()"
+        [backendWaking]="chatStore.backendWaking()"
         [errorMessage]="uploadErrorMsg()"
         (fileSelected)="onFileSelected($event)" />
       <app-document-list

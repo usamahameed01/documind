@@ -12,6 +12,8 @@ export class ChatStoreService {
   isLoading = signal<boolean>(false);
   recentDocs = signal<RecentDoc[]>([]);
   activeMobileTab = signal<'documents' | 'chat'>('documents');
+  backendReady = signal<boolean>(false);
+  backendWaking = signal<boolean>(true);
 
   setActiveDoc(sessionId: string, filename: string, chunks: number): void {
     this.activeSessionId.set(sessionId);

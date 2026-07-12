@@ -27,14 +27,21 @@ import { CommonModule } from '@angular/common';
           <div class="upload-sub">Supports any PDF up to 50MB</div>
           <button
             class="upload-btn"
-            [disabled]="isUploading"
+            [disabled]="backendWaking"
             (click)="fileInput.click(); $event.stopPropagation()">
-            ↑ Choose File
+            @if (backendWaking) {
+              <span class="wake-spinner"></span> Starting up...
+            } @else {
+              ↑ Choose File
+            }
           </button>
         </div>
         <div class="demo-notice">
           📌 Demo limits: 1 upload · 5 questions per day · max 5MB · max 10 pages
         </div>
+        @if (backendWaking) {
+          <div class="waking-notice">⏳ Waking up the demo server, this takes about 20-30 seconds on first load...</div>
+        }
       } @else {
         <div class="file-card">
           <div class="file-icon">📄</div>
@@ -174,6 +181,26 @@ import { CommonModule } from '@angular/common';
       text-align: center;
       line-height: 1.5;
     }
+    .waking-notice {
+      margin-top: 8px;
+      font-size: 10px;
+      color: var(--accent);
+      text-align: center;
+      line-height: 1.5;
+    }
+    .wake-spinner {
+      display: inline-block;
+      width: 10px; height: 10px;
+      border: 1.5px solid rgba(12,12,12,0.3);
+      border-top-color: #0C0C0C;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      margin-right: 4px;
+    }
+    .upload-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
     .upload-error {
       margin-top: 10px;
       padding: 10px 12px;
@@ -188,6 +215,7 @@ import { CommonModule } from '@angular/common';
 })
 export class UploadZoneComponent {
   @Input() isUploading = false;
+  @Input() backendWaking: boolean = false;
   @Input() set errorMessage(msg: string | null) {
     this._errorMessage = msg;
     if (msg) {

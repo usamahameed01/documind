@@ -23,6 +23,42 @@ export class App implements OnInit {
 
   ngOnInit(): void {
     this.chatStore.loadRecentDocs();
+    this.pingBackend();
+  }
+
+  pingBackend(): void {
+    this.chatStore.backendWaking.set(true);
+
+    this.pdfQaService.pingHealth().subscribe({
+      next: (res) => {
+        if (res) {
+          this.chatStore.backendReady.set(true);
+          this.chatStore.backendWaking.set(false);
+        } else {
+          // First ping failed/timed out, retry after 5 seconds (server likely waking up)
+          setTimeout(() => this.retryPing(), 5000);
+        }
+      },
+      error: () => {
+        setTimeout(() => this.retryPing(), 5000);
+      }
+    });
+  }
+
+  retryPing(): void {
+    this.pdfQaService.pingHealth().subscribe({
+      next: (res) => {
+        if (res) {
+          this.chatStore.backendReady.set(true);
+          this.chatStore.backendWaking.set(false);
+        } else {
+          setTimeout(() => this.retryPing(), 5000);
+        }
+      },
+      error: () => {
+        setTimeout(() => this.retryPing(), 5000);
+      }
+    });
   }
 
   onFileSelected(file: File): void {

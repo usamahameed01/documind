@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { UploadResponse, AskResponse } from '../models/chat.models';
@@ -25,6 +25,12 @@ export class PdfQaService {
     formData.append('question', question);
     return this.http.post<AskResponse>(`${this.apiUrl}/ask`, formData).pipe(
       catchError(this.handleError)
+    );
+  }
+
+  pingHealth(): Observable<any> {
+    return this.http.get(`${this.apiUrl}/health`).pipe(
+      catchError(() => of(null)) // silently ignore errors, this is just a wake-up call
     );
   }
 
