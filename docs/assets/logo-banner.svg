@@ -1,0 +1,35 @@
+<svg width="1200" height="280" viewBox="0 0 1200 280" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#08080A"/>
+      <stop offset="1" stop-color="#141210"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.82" cy="0.5" r="0.6">
+      <stop offset="0" stop-color="#F59E0B" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#F59E0B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="280" fill="url(#bg)"/>
+  <rect width="1200" height="280" fill="url(#glow)"/>
+
+  <!-- mark -->
+  <g transform="translate(90,60)">
+    <rect width="160" height="160" rx="34" fill="#1A1A1A"/>
+    <rect x="40" y="45" width="80" height="11" rx="5.5" fill="#F59E0B"/>
+    <rect x="40" y="67" width="59" height="11" rx="5.5" fill="#F59E0B"/>
+    <rect x="40" y="89" width="69" height="11" rx="5.5" fill="#F59E0B"/>
+    <rect x="40" y="111" width="45" height="11" rx="5.5" fill="#F59E0B"/>
+
+    <circle cx="120" cy="120" r="34" fill="#0C0C0C"/>
+    <circle cx="120" cy="120" r="34" fill="none" stroke="#1A1A1A" stroke-width="5"/>
+    <path d="M103 109 H137 C140 109 142.5 111.5 142.5 114.5 V126 C142.5 129 140 131.5 137 131.5 H122 L112 140 L114.5 131.5 H103 C100 131.5 97.5 129 97.5 126 V114.5 C97.5 111.5 100 109 103 109 Z" fill="#F59E0B"/>
+    <circle cx="109" cy="120" r="2.8" fill="#0C0C0C"/>
+    <circle cx="120" cy="120" r="2.8" fill="#0C0C0C"/>
+    <circle cx="131" cy="120" r="2.8" fill="#0C0C0C"/>
+  </g>
+
+  <!-- wordmark -->
+  <text x="300" y="150" font-family="Inter, -apple-system, Segoe UI, sans-serif" font-size="72" font-weight="700" fill="#FFFFFF">Docu<tspan fill="#F59E0B">Mind</tspan></text>
+  <text x="303" y="188" font-family="Inter, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="500" fill="#888888" letter-spacing="0.5">Ask your PDFs anything, powered by AI</text>
+</svg>

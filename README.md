@@ -1,59 +1,86 @@
-# Documind
+<div align="center">
+  <img src="docs/assets/logo-banner.svg" alt="DocuMind — Ask your PDFs anything, powered by AI" width="600">
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.17.
+  <p>
+    <img alt="Angular" src="https://img.shields.io/badge/Angular-21-DD0031?logo=angular&logoColor=white">
+    <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white">
+    <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?logo=tailwindcss&logoColor=white">
+  </p>
+</div>
 
-## Development server
+Upload a PDF, ask it questions in plain English, and get answers grounded in the document — with the source pages cited right alongside them.
 
-To start a local development server, run:
+![DocuMind screenshot](docs/assets/screenshot.jpg)
 
-```bash
-ng serve
-```
+## Features
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- **Drag-and-drop upload** — drop a PDF or pick one from your files, up to 50MB
+- **Conversational Q&A** — ask follow-up questions in a chat interface, not a search box
+- **Cited answers** — every response links back to the source pages it was drawn from
+- **Recent documents** — jump back into previously uploaded PDFs without re-uploading
+- **Suggested questions** — quick-start prompts to explore a document immediately after upload
 
-## Code scaffolding
+## Tech stack
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+- [Angular 21](https://angular.dev/) with standalone components and signals
+- [Tailwind CSS](https://tailwindcss.com/) for styling
+- [Vitest](https://vitest.dev/) for unit tests
+- A separate Python backend (not in this repo) exposes `/upload`, `/ask`, and `/health` endpoints that this app talks to
 
-```bash
-ng generate component component-name
-```
+## Getting started
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+### Prerequisites
 
-```bash
-ng generate --help
-```
+- Node.js and npm
+- A running instance of the DocuMind backend (see `src/environments/environment.ts` for the expected API URL)
 
-## Building
+### Development server
 
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+Install dependencies and start the app:
 
 ```bash
-ng test
+npm install
+npm start
 ```
 
-## Running end-to-end tests
+Then open `http://localhost:4200/` in your browser. The app reloads automatically as you edit source files.
 
-For end-to-end (e2e) testing, run:
+By default the dev environment points at `http://localhost:8000` for the API — update `src/environments/environment.ts` if your backend runs elsewhere.
+
+### Running tests
 
 ```bash
-ng e2e
+npm test
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Runs unit tests via [Vitest](https://vitest.dev/).
 
-## Additional Resources
+### Building for production
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+```bash
+npm run build
+```
+
+Compiles the app and writes optimized build artifacts to `dist/`.
+
+## Project structure
+
+```
+src/app/
+├── components/
+│   ├── header/          # Top bar with logo and status indicator
+│   ├── upload-zone/      # Drag-and-drop PDF upload
+│   ├── document-list/    # Recently uploaded documents
+│   ├── chat-window/       # Conversation view
+│   ├── message-bubble/   # Individual chat messages
+│   └── empty-state/       # Placeholder shown before a document is loaded
+├── services/
+│   ├── pdf-qa.service.ts     # HTTP calls to the backend (upload/ask/health)
+│   └── chat-store.service.ts # App-wide chat and document state
+└── models/
+    └── chat.models.ts     # Shared TypeScript interfaces
+```
+
+## Additional resources
+
+For more on the Angular CLI, see the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli).
