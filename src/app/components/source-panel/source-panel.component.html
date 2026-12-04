@@ -1,0 +1,44 @@
+<div class="backdrop" (click)="closed.emit()"></div>
+
+<aside class="panel" role="dialog" aria-label="Source">
+  <div class="handle" aria-hidden="true"><span></span></div>
+
+  <div class="head">
+    <div class="title">
+      <span class="cite solid">{{ index + 1 }}</span>
+      <span>Page {{ source.page }}</span>
+    </div>
+    <button class="icon-btn close" aria-label="Close sources" (click)="closed.emit()">
+      <app-icon name="close" [size]="15" [stroke]="2" />
+    </button>
+  </div>
+
+  @if (pages.length > 1) {
+    <div class="tabs" role="tablist">
+      @for (p of pages; track p; let i = $index) {
+        <button role="tab" [class.on]="p === source.page" [attr.aria-selected]="p === source.page" (click)="pagePicked.emit(p)">
+          {{ i + 1 }} · p.{{ p }}
+        </button>
+      }
+    </div>
+  }
+
+  <div class="body">
+    @if (frameUrl) {
+      <!-- Recreate the frame per page: PDF viewers ignore #page changes on an already-loaded document -->
+      @for (p of [source.page]; track p) {
+        <iframe class="page" [src]="frameUrl" [title]="docName + ', page ' + p"></iframe>
+      }
+      <div class="foot">
+        <span>The answer drew on this page</span>
+        <a [href]="fullUrl" target="_blank" rel="noopener">Open full PDF <app-icon name="external" [size]="13" /></a>
+      </div>
+    } @else {
+      <div class="missing">
+        <app-icon name="file" [size]="20" />
+        <p class="missing-title">Page {{ source.page }} of {{ docName }}</p>
+        <p>The page preview is only available for PDFs uploaded in this browser session. Upload the file again to see the cited pages.</p>
+      </div>
+    }
+  </div>
+</aside>

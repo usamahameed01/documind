@@ -1,0 +1,59 @@
+<!-- Full sidebar: desktop, and the mobile drawer -->
+<div class="full">
+  <div class="brand"><span class="wordmark">documind<i>.</i></span></div>
+
+  <div class="upload-wrap">
+    <button class="upload-btn" [disabled]="isUploading || backendWaking" (click)="uploadRequested.emit()">
+      @if (isUploading) { <span class="spinner"></span> Indexing… }
+      @else { <app-icon name="upload" [size]="15" [stroke]="2" /> Upload PDF }
+    </button>
+  </div>
+
+  <div class="eyebrow section">Documents</div>
+  <nav class="docs scroll">
+    @for (doc of docs; track doc.sessionId) {
+      <button class="doc" [class.active]="doc.sessionId === activeSessionId" (click)="docSelected.emit(doc)">
+        <app-icon name="file" class="doc-icon" />
+        <span class="doc-text">
+          <span class="doc-name">{{ doc.filename }}</span>
+          <span class="doc-meta">{{ doc.chunks }} {{ doc.chunks === 1 ? 'chunk' : 'chunks' }} indexed</span>
+        </span>
+      </button>
+    } @empty {
+      <p class="docs-empty">Uploaded PDFs will appear here.</p>
+    }
+  </nav>
+
+  <div class="usage">
+    <div class="usage-head">
+      <span class="usage-title">Demo</span>
+      <span class="usage-left">{{ questionsLeft }} of {{ limit }} left today</span>
+    </div>
+    <div class="meter">
+      @for (i of segments; track i) { <span [class.on]="isUsed(i)"></span> }
+    </div>
+    <p class="usage-note">1 upload · 5 MB · 10 pages max. Questions reset at midnight.</p>
+  </div>
+</div>
+
+<!-- Icon rail: tablet -->
+<div class="rail">
+  <div class="rail-mark wordmark">d<i>.</i></div>
+  <button class="rail-btn" title="Upload PDF" aria-label="Upload PDF"
+          [disabled]="isUploading || backendWaking" (click)="uploadRequested.emit()">
+    @if (isUploading) { <span class="spinner"></span> } @else { <app-icon name="upload" [size]="17" [stroke]="2" /> }
+  </button>
+  @for (doc of docs; track doc.sessionId) {
+    <button class="rail-btn doc-btn" [class.active]="doc.sessionId === activeSessionId"
+            [title]="doc.filename" [attr.aria-label]="doc.filename" (click)="docSelected.emit(doc)">
+      <app-icon name="file" [size]="17" />
+    </button>
+  }
+  <span class="grow"></span>
+  <div class="rail-usage" [title]="questionsLeft + ' of ' + limit + ' questions left today'">
+    <div class="vmeter">
+      @for (i of segments; track i) { <span [class.on]="isUsed(i)"></span> }
+    </div>
+    <span class="rail-count">{{ questionsLeft }}/{{ limit }}</span>
+  </div>
+</div>

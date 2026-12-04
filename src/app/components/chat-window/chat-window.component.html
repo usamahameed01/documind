@@ -1,59 +1,76 @@
-<div class="chat-panel">
-  <div class="chat-header">
-    <div class="chat-header-info">
-      <div class="chat-doc-icon">📄</div>
-      <div>
-        <div class="chat-doc-name">{{ docName || 'No document selected' }}</div>
-        <div class="chat-doc-sub">{{ docName ? 'Ready to answer questions' : 'Upload a PDF to get started' }}</div>
-      </div>
+<header class="bar">
+  <button class="bar-btn mobile-only" aria-label="Open menu" (click)="menuClicked.emit()">
+    <app-icon name="menu" [size]="20" />
+  </button>
+
+  <div class="doc">
+    <div class="doc-name" [title]="docName">{{ docName }}</div>
+    <div class="doc-status">
+      <span class="status-dot"></span>
+      Indexed · {{ chunkCount }} {{ chunkCount === 1 ? 'chunk' : 'chunks' }}
     </div>
-    @if (chunkCount > 0) {
-      <div class="chat-chunk-badge">{{ chunkCount }} chunks indexed</div>
-    }
   </div>
 
-  <div class="messages-area" #messagesArea>
-    @if (messages.length === 0 && !isLoading) {
-      <app-empty-state (questionSelected)="onSuggestedQuestion($event)" />
-    } @else {
-      <div class="messages-list">
-        @for (msg of messages; track msg.id) {
-          <app-message-bubble
-            [role]="msg.role"
-            [text]="msg.text"
-            [sourcePages]="msg.sourcePages || []"
-            [isLoading]="false" />
-        }
-        @if (isLoading) {
-          <app-message-bubble
-            role="ai"
-            text=""
-            [sourcePages]="[]"
-            [isLoading]="true" />
+  <button class="sources-btn" [class.on]="source" [disabled]="!hasSources" (click)="toggleSources.emit()"
+          [attr.aria-pressed]="!!source">
+    <app-icon name="panel" [size]="15" /> Sources
+  </button>
+  <button class="bar-btn mobile-only" aria-label="Upload a different PDF" (click)="uploadRequested.emit()">
+    <app-icon name="upload" [size]="19" />
+  </button>
+</header>
+
+<div class="scroller scroll" #scroller>
+  @if (messages.length === 0 && !isLoading) {
+    <div class="start">
+      <div class="start-icon"><app-icon name="file" [size]="20" /></div>
+      <h2>Ask anything about this document</h2>
+      <p>Answers come only from <span class="text-[#C9C4BB] font-medium">{{ docName }}</span>, with the pages they came from.</p>
+      <div class="suggestions">
+        @for (q of suggestions; track q) {
+          <button [disabled]="outOfQuestions" (click)="sendMessage(q)">{{ q }}</button>
         }
       </div>
-    }
-  </div>
-
-  <div class="input-area">
-    <div class="input-wrapper" [class.focused]="isFocused()">
-      <textarea
-        [(ngModel)]="inputText"
-        placeholder="Ask a question about your PDF..."
-        rows="1"
-        [disabled]="isLoading || !docName"
-        (keydown)="onKeydown($event)"
-        (input)="autoResize($event)"
-        (focus)="isFocused.set(true)"
-        (blur)="isFocused.set(false)">
-      </textarea>
-      <button
-        class="send-btn"
-        [disabled]="isLoading || !inputText.trim() || !docName"
-        (click)="sendMessage()">
-        ➤
-      </button>
     </div>
-    <div class="input-hint">Enter to send · Shift+Enter for new line</div>
+  } @else {
+    <div class="thread">
+      @for (msg of messages; track msg.id) {
+        <app-message-bubble
+          [message]="msg"
+          [activePage]="activePageFor(msg)"
+          [canRegenerate]="msg.id === lastAiId && !isLoading && !outOfQuestions"
+          (citeClicked)="citeClicked.emit({ message: msg, page: $event })"
+          (regenerate)="regenerate.emit(msg)" />
+      }
+      @if (isLoading) {
+        <app-message-bubble [isLoading]="true" />
+      }
+    </div>
+  }
+</div>
+
+<div class="composer">
+  <div class="box" [class.disabled]="outOfQuestions">
+    <textarea
+      #input
+      rows="1"
+      [(ngModel)]="inputText"
+      [placeholder]="placeholder"
+      [disabled]="outOfQuestions"
+      aria-label="Your question"
+      (keydown)="onKeydown($event)"
+      (input)="autoResize($event)"></textarea>
+    <div class="box-row">
+      <div class="doc-pill"><app-icon name="file" [size]="12" [stroke]="2" /><span>{{ docName }}</span></div>
+      <div class="send-wrap">
+        <span class="left">{{ questionsLeft }} {{ questionsLeft === 1 ? 'question' : 'questions' }} left today</span>
+        <button class="send btn-primary" aria-label="Send"
+                [disabled]="isLoading || !inputText.trim() || outOfQuestions" (click)="sendMessage()">
+          <app-icon name="send" [stroke]="2.25" />
+        </button>
+      </div>
+    </div>
   </div>
+  <div class="left mobile-only">{{ questionsLeft }} {{ questionsLeft === 1 ? 'question' : 'questions' }} left today</div>
+  <div class="hint">Answers come only from your document. Shift + Enter for a new line.</div>
 </div>
