@@ -1,10 +1,41 @@
-<div class="empty-state">
-  <div class="empty-icon">💬</div>
-  <div class="empty-title">Ask your PDF anything</div>
-  <div class="empty-sub">Upload a document and start asking questions</div>
-  <div class="suggested-qs">
-    @for (q of suggestions; track q) {
-      <div class="suggested-q" (click)="questionSelected.emit(q)">{{ q }}</div>
-    }
+<div class="body scroll">
+  <div class="inner">
+    <div>
+      <h1>Ask questions about any PDF</h1>
+      <p class="lede"><span class="desktop">Upload a document and ask in plain language. </span>Every answer cites the page it came from, so you can check it.</p>
+    </div>
+
+    <app-upload-zone
+      [isUploading]="isUploading"
+      [backendWaking]="backendWaking"
+      [errorMessage]="errorMessage"
+      (fileDropped)="fileDropped.emit($event)"
+      (browse)="browse.emit()" />
+
+    <div class="divider">No PDF handy? Try the sample</div>
+
+    <section class="sample" aria-label="Sample document">
+      <div class="eyebrow">Or try the sample</div>
+      <div class="sample-row">
+        <span class="sample-icon"><app-icon name="file" [size]="17" /></span>
+        <div class="sample-text">
+          <div class="sample-name">{{ sample.name }}</div>
+          <div class="sample-meta">2 pages<span class="topics"> · Refunds, subscriptions, wholesale</span></div>
+        </div>
+        <button class="open btn-primary" [disabled]="busy" (click)="openSample.emit(null)">Open sample</button>
+      </div>
+      <div class="chips">
+        @for (q of sample.suggestions; track q) {
+          <button class="chip" [disabled]="busy" (click)="openSample.emit(q)">{{ q }}</button>
+        }
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="composer" aria-hidden="true">
+  <div class="composer-box">
+    Upload a PDF to start asking
+    <div class="composer-send"><span><app-icon name="send" [stroke]="2.25" /></span></div>
   </div>
 </div>

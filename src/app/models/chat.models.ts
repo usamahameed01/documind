@@ -3,6 +3,9 @@ export interface Message {
   role: 'user' | 'ai';
   text: string;
   sourcePages?: number[];
+  /** For AI messages: the question this message answers (used by Regenerate). */
+  question?: string;
+  isError?: boolean;
   timestamp: Date;
 }
 
@@ -22,4 +25,17 @@ export interface RecentDoc {
   filename: string;
   chunks: number;
   uploadedAt: Date;
+}
+
+/** The citation currently open in the source panel. */
+export interface SourceSelection {
+  messageId: string;
+  pages: number[];
+  page: number;
+}
+
+export class ApiError extends Error {
+  constructor(message: string, public status: number) {
+    super(message);
+  }
 }

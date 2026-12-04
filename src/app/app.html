@@ -1,43 +1,69 @@
-<div class="app-shell">
-  <app-header />
-
-  @if (chatStore.activeMobileTab(); as tab) {
-    <div class="mobile-tab-bar">
-      <button
-        class="tab-btn"
-        [class.active]="tab === 'documents'"
-        (click)="chatStore.switchTab('documents')">
-        📂 Documents
-      </button>
-      <button
-        class="tab-btn"
-        [class.active]="tab === 'chat'"
-        (click)="chatStore.switchTab('chat')">
-        💬 Chat
-      </button>
-    </div>
+<div class="shell">
+  @if (chatStore.drawerOpen()) {
+    <div class="scrim" (click)="chatStore.drawerOpen.set(false)"></div>
   }
 
-  <div class="app-body">
-    <aside class="left-panel" [class.mobile-hidden]="chatStore.activeMobileTab() !== 'documents'">
-      <app-upload-zone
-        [isUploading]="chatStore.isLoading()"
-        [backendWaking]="chatStore.backendWaking()"
-        [errorMessage]="uploadErrorMsg()"
-        (fileSelected)="onFileSelected($event)" />
-      <app-document-list
-        [docs]="chatStore.recentDocs()"
-        [activeSessionId]="chatStore.activeSessionId()"
-        (docSelected)="onDocSelected($event)" />
-    </aside>
+  <app-sidebar
+    class="sidebar"
+    [class.open]="chatStore.drawerOpen()"
+    [docs]="chatStore.recentDocs()"
+    [activeSessionId]="chatStore.activeSessionId()"
+    [questionsLeft]="chatStore.questionsLeft()"
+    [isUploading]="chatStore.isUploading()"
+    [backendWaking]="chatStore.backendWaking()"
+    (uploadRequested)="pickFile()"
+    (docSelected)="onDocSelected($event)" />
 
-    <main class="right-panel" [class.mobile-hidden]="chatStore.activeMobileTab() !== 'chat'">
+  <main class="main">
+    @if (chatStore.activeSessionId()) {
+      @if (chatStore.uploadError()) {
+        <div class="toast" role="alert">
+          <span>{{ chatStore.uploadError() }}</span>
+          <button class="icon-btn" aria-label="Dismiss" (click)="chatStore.uploadError.set(null)">
+            <app-icon name="close" [size]="14" [stroke]="2" />
+          </button>
+        </div>
+      }
       <app-chat-window
         [messages]="chatStore.messages()"
-        [isLoading]="chatStore.isLoading()"
-        [docName]="chatStore.activeDocName()"
+        [isLoading]="chatStore.isAsking()"
+        [docName]="chatStore.activeDocName() ?? ''"
         [chunkCount]="chatStore.activeChunkCount()"
-        (messageSent)="onMessageSent($event)" />
-    </main>
-  </div>
+        [questionsLeft]="chatStore.questionsLeft()"
+        [source]="chatStore.source()"
+        (messageSent)="ask($event)"
+        (regenerate)="onRegenerate($event)"
+        (citeClicked)="chatStore.openSource($event.message.id, $event.message.sourcePages ?? [], $event.page)"
+        (toggleSources)="toggleSources()"
+        (menuClicked)="chatStore.drawerOpen.set(true)"
+        (uploadRequested)="pickFile()" />
+    } @else {
+      <div class="mobile-bar">
+        <button class="mobile-menu" aria-label="Open menu" (click)="chatStore.drawerOpen.set(true)">
+          <app-icon name="menu" [size]="20" />
+        </button>
+        <span class="wordmark">documind<i>.</i></span>
+        <span class="mobile-menu"></span>
+      </div>
+      <app-empty-state
+        [isUploading]="chatStore.isUploading()"
+        [backendWaking]="chatStore.backendWaking()"
+        [errorMessage]="chatStore.uploadError()"
+        (fileDropped)="upload($event)"
+        (browse)="pickFile()"
+        (openSample)="openSample($event)" />
+      <p class="mobile-usage">Demo · {{ chatStore.questionsLeft() }} of {{ limit }} questions left today</p>
+    }
+  </main>
+
+  @if (chatStore.source(); as source) {
+    <app-source-panel
+      [source]="source"
+      [fileUrl]="chatStore.activeFileUrl()"
+      [docName]="chatStore.activeDocName() ?? ''"
+      (pagePicked)="chatStore.openSource(source.messageId, source.pages, $event)"
+      (closed)="chatStore.closeSource()" />
+  }
+
+  <input #picker type="file" accept="application/pdf,.pdf" hidden (change)="onPicked($event)" />
 </div>

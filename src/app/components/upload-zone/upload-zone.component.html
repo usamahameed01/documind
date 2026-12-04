@@ -1,53 +1,30 @@
-<div class="upload-section">
-  <div class="section-label">Upload</div>
+<button
+  type="button"
+  class="zone"
+  [class.dragging]="isDragging()"
+  [class.busy]="busy"
+  [attr.aria-busy]="busy"
+  (click)="onClick()"
+  (dragover)="onDragOver($event)"
+  (dragleave)="isDragging.set(false)"
+  (drop)="onDrop($event)">
+  <span class="zone-icon">
+    @if (busy) { <span class="spinner"></span> } @else { <app-icon name="upload" [size]="22" /> }
+  </span>
 
-  @if (!uploadedFile()) {
-    <div
-      class="upload-zone"
-      [class.active]="isDragging()"
-      (dragleave)="isDragging.set(false)"
-      (dragover)="onDragOver($event)"
-      (drop)="onDrop($event)"
-      (click)="fileInput.click()">
-      @if (isUploading) {
-        <div class="upload-spinner-overlay">
-          <div class="spinner"></div>
-        </div>
-      }
-      <div class="upload-icon-wrap">⬆</div>
-      <div class="upload-main">Drop your PDF here</div>
-      <div class="upload-sub">Supports any PDF up to 50MB</div>
-      <button
-        class="upload-btn"
-        [disabled]="isUploading"
-        (click)="fileInput.click(); $event.stopPropagation()">
-        ↑ Choose File
-      </button>
-    </div>
-    <div class="demo-notice">
-      📌 Demo limits: 1 upload · 5 questions per day · max 5MB · max 10 pages
-    </div>
+  @if (isUploading) {
+    <span class="zone-title">Uploading and indexing…</span>
+    <span class="zone-sub">Splitting the PDF into passages so answers can cite pages.</span>
+  } @else if (backendWaking) {
+    <span class="zone-title">Starting the demo server…</span>
+    <span class="zone-sub waking">This takes about 20–30 seconds on the first visit.</span>
   } @else {
-    <div class="file-card">
-      <div class="file-icon">📄</div>
-      <div class="file-info">
-        <div class="file-name">{{ uploadedFile()!.name }}</div>
-        <div class="file-meta">Selected</div>
-      </div>
-      <div class="file-status">✓ Ready</div>
-    </div>
+    <span class="zone-title idle">Drop a PDF here or <em>browse files</em></span>
+    <span class="mobile-btn btn-primary">Choose a PDF</span>
+    <span class="zone-sub">PDF only · up to 5 MB · 10 pages</span>
   }
+</button>
 
-  <input
-    #fileInput
-    type="file"
-    accept=".pdf"
-    style="display:none"
-    (change)="onFileSelected($event)" />
-
-  @if (errorMessage) {
-    <div class="upload-error">
-      ⚠️ {{ errorMessage }}
-    </div>
-  }
-</div>
+@if (errorMessage) {
+  <div class="error" role="alert"><app-icon name="alert" /> <span>{{ errorMessage }}</span></div>
+}

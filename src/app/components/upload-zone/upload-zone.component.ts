@@ -1,256 +1,72 @@
 import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { IconComponent } from '../icon/icon.component';
 
+/** Large drop target. On phones it becomes a "Choose a PDF" button, since drag and drop isn't available. */
 @Component({
   selector: 'app-upload-zone',
   standalone: true,
-  imports: [CommonModule],
-  template: `
-    <div class="upload-section">
-      <div class="section-label">Upload</div>
-
-      @if (!uploadedFile()) {
-        <div
-          class="upload-zone"
-          [class.active]="isDragging()"
-          (dragleave)="isDragging.set(false)"
-          (dragover)="onDragOver($event)"
-          (drop)="onDrop($event)"
-          (click)="fileInput.click()">
-          @if (isUploading) {
-            <div class="upload-spinner-overlay">
-              <div class="spinner"></div>
-            </div>
-          }
-          <div class="upload-icon-wrap">⬆</div>
-          <div class="upload-main">Drop your PDF here</div>
-          <div class="upload-sub">Supports any PDF up to 50MB</div>
-          <button
-            class="upload-btn"
-            [disabled]="backendWaking"
-            (click)="fileInput.click(); $event.stopPropagation()">
-            @if (backendWaking) {
-              <span class="wake-spinner"></span> Starting up...
-            } @else {
-              ↑ Choose File
-            }
-          </button>
-        </div>
-        <div class="demo-notice">
-          📌 Demo limits: 1 upload · 5 questions per day · max 5MB · max 10 pages
-        </div>
-        @if (backendWaking) {
-          <div class="waking-notice">⏳ Waking up the demo server, this takes about 20-30 seconds on first load...</div>
-        }
-      } @else {
-        <div class="file-card">
-          <div class="file-icon">📄</div>
-          <div class="file-info">
-            <div class="file-name">{{ uploadedFile()!.name }}</div>
-            <div class="file-meta">Selected</div>
-          </div>
-          <div class="file-status">✓ Ready</div>
-        </div>
-      }
-
-      <input
-        #fileInput
-        type="file"
-        accept=".pdf"
-        style="display:none"
-        (change)="onFileSelected($event)" />
-
-      @if (errorMessage) {
-        <div class="upload-error">
-          ⚠️ {{ errorMessage }}
-        </div>
-      }
-    </div>
-  `,
+  imports: [IconComponent],
+  templateUrl: './upload-zone.component.html',
   styles: [`
-    .upload-section { padding: 16px; border-bottom: 1px solid var(--border); }
-    .section-label {
-      font-size: 10px; font-weight: 600; color: var(--muted);
-      text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;
+    .zone {
+      position: relative; width: 100%;
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+      padding: 40px 24px; border-radius: 16px;
+      border: 1.5px dashed var(--dash); background: #131210;
+      transition: border-color .15s, background .15s;
     }
-    .upload-zone {
-      position: relative;
-      background: rgba(255,255,255,0.02);
-      border: 1.5px dashed rgba(255,255,255,0.12);
-      backdrop-filter: blur(8px);
-      border-radius: 14px;
-      padding: 24px 16px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.25s;
-      overflow: hidden;
+    .zone:not(.busy):hover, .zone.dragging { border-color: var(--accent); background: #16140F; }
+    .zone.busy { cursor: progress; }
+    .zone-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: grid; place-items: center;
+      background: var(--raise); border: 1px solid var(--line-2); color: var(--accent);
     }
-    .upload-spinner-overlay {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(12,12,12,0.6);
-      backdrop-filter: blur(2px);
-      border-radius: 14px;
-      z-index: 2;
+    .zone-title { font-size: 15.5px; font-weight: 500; text-align: center; }
+    .zone-title em { font-style: normal; color: var(--accent); }
+    .zone-sub { font-size: 13px; color: var(--muted-2); text-align: center; line-height: 1.5; }
+    .zone-sub.waking { color: var(--accent); }
+    .mobile-btn { display: none; width: 100%; height: 48px; border-radius: 12px; font-size: 15px; }
+    .error {
+      display: flex; gap: 10px; align-items: flex-start; margin-top: 12px;
+      padding: 11px 14px; border-radius: 10px;
+      border: 1px solid rgba(229,119,111,.3); background: rgba(229,119,111,.08);
+      color: var(--error); font-size: 13.5px; line-height: 1.5;
     }
-    .spinner {
-      width: 26px; height: 26px;
-      border: 2.5px solid rgba(245,158,11,0.2);
-      border-top-color: #F59E0B;
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-    }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-    .upload-zone::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(ellipse at 50% 0%, rgba(245,158,11,0.08) 0%, transparent 70%);
-      opacity: 0;
-      transition: opacity 0.3s;
-      pointer-events: none;
-    }
-    .upload-zone:hover, .upload-zone.active {
-      border-color: rgba(245,158,11,0.5);
-      background: rgba(245,158,11,0.04);
-    }
-    .upload-zone:hover::before, .upload-zone.active::before {
-      opacity: 1;
-    }
-    .upload-zone:hover .upload-icon-wrap {
-      background: #F59E0B;
-      color: #0C0C0C;
-      border-color: transparent;
-      box-shadow: 0 6px 16px rgba(245,158,11,0.35);
-      transform: scale(1.05);
-    }
-    .upload-icon-wrap {
-      width: 44px; height: 44px;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 11px;
-      display: flex; align-items: center; justify-content: center;
-      margin: 0 auto 12px;
-      font-size: 18px;
-      transition: all 0.25s;
-      color: var(--muted);
-    }
-    .upload-main { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
-    .upload-sub { font-size: 11px; color: var(--muted); margin-bottom: 14px; }
-    .upload-btn {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 7px 16px;
-      background: linear-gradient(135deg, #F59E0B, #E8940A); color: #0C0C0C;
-      border: none; border-radius: 8px;
-      box-shadow: 0 4px 14px rgba(245,158,11,0.3);
-      font-size: 11px; font-weight: 700;
-      cursor: pointer; font-family: 'Inter', sans-serif;
-      letter-spacing: 0.2px;
-      transition: opacity 0.15s;
-    }
-    .upload-btn:hover { opacity: 0.9; }
-    .file-card {
-      display: flex; align-items: center; gap: 10px;
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px 12px;
-    }
-    .file-icon { font-size: 20px; }
-    .file-info { flex: 1; min-width: 0; }
-    .file-name {
-      font-size: 11px; font-weight: 600;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      color: var(--text);
-    }
-    .file-meta { font-size: 10px; color: var(--muted); margin-top: 2px; }
-    .file-status {
-      font-size: 9px; font-weight: 700;
-      color: var(--success);
-      background: rgba(34, 197, 94, 0.08);
-      padding: 3px 8px; border-radius: 10px; white-space: nowrap;
-    }
-    .demo-notice {
-      margin-top: 10px;
-      font-size: 10px;
-      color: var(--muted);
-      text-align: center;
-      line-height: 1.5;
-    }
-    .waking-notice {
-      margin-top: 8px;
-      font-size: 10px;
-      color: var(--accent);
-      text-align: center;
-      line-height: 1.5;
-    }
-    .wake-spinner {
-      display: inline-block;
-      width: 10px; height: 10px;
-      border: 1.5px solid rgba(12,12,12,0.3);
-      border-top-color: #0C0C0C;
-      border-radius: 50%;
-      animation: spin 0.6s linear infinite;
-      margin-right: 4px;
-    }
-    .upload-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-    .upload-error {
-      margin-top: 10px;
-      padding: 10px 12px;
-      background: rgba(239, 68, 68, 0.08);
-      border: 1px solid rgba(239, 68, 68, 0.2);
-      border-radius: 8px;
-      font-size: 11px;
-      color: #EF4444;
-      line-height: 1.5;
+    @media (max-width: 767px) {
+      .zone { padding: 24px 20px; }
+      .zone-icon { width: 44px; height: 44px; }
+      .zone-title.idle { display: none; }
+      .mobile-btn { display: inline-flex; }
     }
   `]
 })
 export class UploadZoneComponent {
   @Input() isUploading = false;
-  @Input() backendWaking: boolean = false;
-  @Input() set errorMessage(msg: string | null) {
-    this._errorMessage = msg;
-    if (msg) {
-      this.uploadedFile.set(null);
-    }
-  }
-  get errorMessage(): string | null {
-    return this._errorMessage;
-  }
-  private _errorMessage: string | null = null;
+  @Input() backendWaking = false;
+  @Input() errorMessage: string | null = null;
+  @Output() fileDropped = new EventEmitter<File>();
+  @Output() browse = new EventEmitter<void>();
 
-  @Output() fileSelected = new EventEmitter<File>();
   isDragging = signal(false);
-  uploadedFile = signal<File | null>(null);
 
-  onDragOver(e: DragEvent) {
-    e.preventDefault();
-    this.isDragging.set(true);
+  get busy(): boolean {
+    return this.isUploading || this.backendWaking;
   }
 
-  onDrop(e: DragEvent) {
+  onClick(): void {
+    if (!this.busy) this.browse.emit();
+  }
+
+  onDragOver(e: DragEvent): void {
+    e.preventDefault();
+    if (!this.busy) this.isDragging.set(true);
+  }
+
+  onDrop(e: DragEvent): void {
     e.preventDefault();
     this.isDragging.set(false);
     const file = e.dataTransfer?.files[0];
-    if (file && file.type === 'application/pdf') {
-      this.uploadedFile.set(file);
-      this.fileSelected.emit(file);
-    }
-  }
-
-  onFileSelected(e: Event) {
-    const file = (e.target as HTMLInputElement).files?.[0];
-    if (file) {
-      this.uploadedFile.set(file);
-      this.fileSelected.emit(file);
-    }
+    if (file && !this.busy) this.fileDropped.emit(file);
   }
 }

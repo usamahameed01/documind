@@ -1,88 +1,43 @@
-:host {
-  display: block;
-  height: 100vh;
-  overflow: hidden;
+:host { display: block; height: 100vh; height: 100dvh; overflow: hidden; }
+
+.shell { display: flex; height: 100%; overflow: hidden; background: var(--bg); }
+
+.sidebar { width: 260px; flex: none; }
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
+.scrim, .mobile-bar, .mobile-usage { display: none; }
+
+.toast {
+  position: absolute; top: 72px; left: 50%; transform: translateX(-50%); z-index: 20;
+  width: min(560px, calc(100% - 32px));
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 8px 8px 8px 14px; border-radius: 10px;
+  border: 1px solid rgba(229, 119, 111, .3); background: #1F1513;
+  color: var(--error); font-size: 13.5px; line-height: 1.5;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .4); animation: fadeUp .2s ease;
 }
 
-.app-shell {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  overflow: hidden;
-  background: var(--bg);
+@media (min-width: 768px) and (max-width: 1099px) {
+  .sidebar { width: 64px; }
 }
 
-.mobile-tab-bar {
-  display: none;
-}
-
-.app-body {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: 280px 1fr;
-  position: relative;
-  z-index: 1;
-  overflow: hidden;
-}
-
-.left-panel {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-  background: rgba(17,17,17,0.5);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-right: 1px solid rgba(255,255,255,0.06);
-  overflow-y: auto;
-}
-
-.right-panel {
-  height: 100%;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-@media (max-width: 768px) {
-  .mobile-tab-bar {
-    display: flex;
-    height: 52px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
+@media (max-width: 767px) {
+  .sidebar {
+    position: fixed; top: 0; left: 0; bottom: 0; z-index: 50;
+    width: min(300px, 85vw);
+    transform: translateX(-100%); visibility: hidden;
+    transition: transform .22s ease, visibility .22s;
+    &.open { transform: none; visibility: visible; }
   }
+  .scrim { display: block; position: fixed; inset: 0; z-index: 45; background: rgba(0, 0, 0, .6); }
 
-  .tab-btn {
-    flex: 1;
-    height: 100%;
-    background: transparent;
-    border: none;
-    border-bottom: 2px solid transparent;
-    color: var(--muted);
-    font-family: 'Inter', sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: color 0.15s, border-color 0.15s;
+  .mobile-bar {
+    height: 52px; flex: none; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 8px; font-size: 17px;
   }
-
-  .tab-btn.active {
-    color: var(--accent);
-    border-bottom-color: var(--accent);
+  .mobile-menu { width: 44px; height: 44px; display: grid; place-items: center; }
+  .mobile-usage {
+    display: block; flex: none; padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+    text-align: center; font-size: 12px; color: var(--faint);
   }
-
-  .app-body {
-    display: block;
-  }
-
-  .left-panel,
-  .right-panel {
-    border-right: none;
-    height: 100%;
-  }
-
-  .mobile-hidden {
-    display: none;
-  }
+  .toast { top: 64px; }
 }

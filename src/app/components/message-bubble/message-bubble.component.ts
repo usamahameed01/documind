@@ -1,112 +1,137 @@
-import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, EventEmitter, Input, OnChanges, Output, signal } from '@angular/core';
+import { Message } from '../../models/chat.models';
+import { formatAnswer, isNotCovered } from '../../utils/format-answer';
+import { IconComponent } from '../icon/icon.component';
 
 @Component({
   selector: 'app-message-bubble',
   standalone: true,
-  imports: [CommonModule],
+  imports: [IconComponent],
   template: `
-    <div class="msg-wrapper" [class.user]="role === 'user'" [class.ai]="role === 'ai'">
-      <div class="msg-avatar">{{ role === 'user' ? 'U' : '✦' }}</div>
-      <div class="msg-content">
-        <div class="msg-label">{{ role === 'user' ? 'You' : 'DocuMind' }}</div>
-        <div class="msg-bubble">
-          @if (isLoading) {
-            <div class="thinking-dots">
-              <div class="dot"></div>
-              <div class="dot"></div>
-              <div class="dot"></div>
+    @if (isLoading) {
+      <div class="ai">
+        <div class="label wordmark">documind<i>.</i></div>
+        <div class="thinking" aria-label="Thinking"><span></span><span></span><span></span></div>
+      </div>
+    } @else if (message && message.role === 'user') {
+      <div class="user"><div class="bubble">{{ message.text }}</div></div>
+    } @else if (message) {
+      <div class="ai">
+        <div class="label wordmark">documind<i>.</i></div>
+
+        @if (message.isError) {
+          <div class="note error" role="alert">
+            <app-icon name="alert" [size]="17" class="note-icon" />
+            <div><div class="note-title">Couldn't answer that</div><div class="note-text">{{ message.text }}</div></div>
+          </div>
+        } @else if (notCovered) {
+          <div class="note">
+            <app-icon name="search" [size]="17" class="note-icon" />
+            <div><div class="note-title">Not covered in this document</div><div class="note-text">{{ message.text }}</div></div>
+          </div>
+        } @else {
+          <div class="prose" [innerHTML]="html"></div>
+        }
+
+        <div class="foot">
+          @if (pages.length && !message.isError && !notCovered) {
+            <div class="sources">
+              @for (page of pages; track page; let i = $index) {
+                <button class="source" [class.active]="activePage === page" (click)="citeClicked.emit(page)"
+                        [attr.aria-label]="'Show source ' + (i + 1) + ', page ' + page">
+                  <span class="cite">{{ i + 1 }}</span>Page {{ page }}
+                </button>
+              }
             </div>
-          } @else {
-            <span>{{ text }}</span>
           }
-        </div>
-        @if (role === 'ai' && sourcePages.length > 0 && !isLoading) {
-          <div class="source-chips">
-            @for (page of sourcePages; track page) {
-              <span class="chip">↗ Page {{ page }}</span>
+          <div class="actions">
+            <button class="icon-btn" [title]="copied() ? 'Copied' : 'Copy'" aria-label="Copy answer" (click)="copy()">
+              <app-icon [name]="copied() ? 'check' : 'copy'" [size]="15" />
+            </button>
+            @if (canRegenerate) {
+              <button class="icon-btn" title="Regenerate" aria-label="Regenerate answer" (click)="regenerate.emit()">
+                <app-icon name="refresh" [size]="15" />
+              </button>
             }
           </div>
-        }
+        </div>
       </div>
-    </div>
+    }
   `,
   styles: [`
-    .msg-wrapper {
-      display: flex; gap: 10px;
-      animation: fadeSlideUp 0.2s ease;
+    :host { display: block; animation: fadeUp .2s ease; }
+    .user { display: flex; justify-content: flex-end; }
+    .bubble {
+      max-width: min(520px, 85%); padding: 11px 16px;
+      border-radius: 16px 16px 4px 16px; background: var(--bubble); border: 1px solid var(--line-2);
+      font-size: 15px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere;
     }
-    .msg-wrapper.user { flex-direction: row-reverse; }
-    .msg-avatar {
-      width: 28px; height: 28px;
-      border-radius: 8px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 11px; font-weight: 700; flex-shrink: 0;
+    .ai { display: flex; flex-direction: column; gap: 12px; }
+    .label { font-size: 13px; letter-spacing: -0.03em; }
+    .prose { font-size: 15.5px; line-height: 1.7; color: var(--text-body); text-wrap: pretty; overflow-wrap: anywhere; }
+    .prose ::ng-deep p { margin: 0 0 12px; }
+    .prose ::ng-deep p:last-child { margin-bottom: 0; }
+    .prose ::ng-deep p + ul, .prose ::ng-deep p + ol { margin-top: -4px; }
+    .prose ::ng-deep ul, .prose ::ng-deep ol { margin: 0 0 12px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+    .prose ::ng-deep ul:last-child, .prose ::ng-deep ol:last-child { margin-bottom: 0; }
+    .prose ::ng-deep li::marker { color: var(--faint); }
+    .prose ::ng-deep strong { color: var(--text-strong); font-weight: 600; }
+    .prose ::ng-deep code { font: 13.5px var(--mono); padding: 1px 5px; border-radius: 4px; background: var(--raise); }
+    .note { display: flex; gap: 12px; padding: 14px 16px; border-radius: 12px; border: 1px dashed #36322C; background: var(--rail); }
+    .note-icon { color: var(--muted-2); padding-top: 2px; }
+    .note-title { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+    .note-text { font-size: 14.5px; line-height: 1.6; color: var(--muted); }
+    .note.error { border-style: solid; border-color: rgba(229,119,111,.3); }
+    .note.error .note-icon { color: var(--error); }
+    .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .sources { display: flex; gap: 8px; flex-wrap: wrap; }
+    .source {
+      display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px 0 6px;
+      border-radius: 8px; border: 1px solid var(--line-2); background: var(--card);
+      font-size: 12.5px; color: var(--text-2); transition: background .15s, border-color .15s;
     }
-    .user .msg-avatar {
-      background: linear-gradient(135deg, #F59E0B, #D97706);
-      box-shadow: 0 4px 10px rgba(245,158,11,0.25);
-      color: #0C0C0C;
-    }
-    .ai .msg-avatar {
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.08);
-      color: var(--muted); font-size: 13px;
-    }
-    .msg-content { max-width: 75%; }
-    .msg-label {
-      font-size: 9px; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.8px;
-      margin-bottom: 5px; color: var(--muted);
-    }
-    .user .msg-label { text-align: right; }
-    .ai .msg-label { color: var(--accent); }
-    .msg-bubble {
-      padding: 11px 14px;
-      border-radius: 12px;
-      font-size: 12.5px;
-      line-height: 1.65;
-      white-space: pre-wrap;
-    }
-    .user .msg-bubble {
-      background: linear-gradient(135deg, #F59E0B, #E8940A); color: #0C0C0C;
-      border-radius: 12px 12px 3px 12px;
-      box-shadow: 0 4px 14px rgba(245,158,11,0.2);
-      font-weight: 500;
-    }
-    .ai .msg-bubble {
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.08);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-radius: 12px 12px 12px 3px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11.5px; color: #D0D0D0;
-    }
-    .thinking-dots { display: flex; gap: 4px; padding: 2px 0; }
-    .dot {
-      width: 5px; height: 5px;
-      background: var(--accent); border-radius: 50%;
-      animation: bounce 1.2s infinite;
-    }
-    .dot:nth-child(2) { animation-delay: 0.2s; }
-    .dot:nth-child(3) { animation-delay: 0.4s; }
-    .source-chips { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
-    .chip {
-      display: inline-flex; align-items: center; gap: 3px;
-      font-size: 9px; font-weight: 600;
-      color: var(--accent);
-      background: rgba(245,158,11,0.08);
-      border: 1px solid rgba(245,158,11,0.18);
-      backdrop-filter: blur(6px);
-      padding: 3px 8px; border-radius: 20px;
-      letter-spacing: 0.3px;
+    .source:hover { background: var(--raise); }
+    .source.active { border-color: var(--accent); }
+    .actions { display: flex; gap: 2px; margin-left: auto; }
+    .thinking { display: flex; gap: 5px; padding: 8px 0; }
+    .thinking span { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 1.2s infinite; }
+    .thinking span:nth-child(2) { animation-delay: .2s; }
+    .thinking span:nth-child(3) { animation-delay: .4s; }
+    @media (max-width: 767px) {
+      .bubble { padding: 10px 14px; line-height: 1.5; }
+      .prose { font-size: 15px; line-height: 1.6; }
+      .source { height: 36px; padding: 0 12px 0 8px; font-size: 13px; }
     }
   `]
 })
-export class MessageBubbleComponent {
-  @Input() role: 'user' | 'ai' = 'user';
-  @Input() text: string = '';
-  @Input() sourcePages: number[] = [];
-  @Input() isLoading: boolean = false;
+export class MessageBubbleComponent implements OnChanges {
+  @Input() message?: Message;
+  @Input() isLoading = false;
+  /** Page of this message's source currently open in the panel, if any. */
+  @Input() activePage: number | null = null;
+  @Input() canRegenerate = false;
+  @Output() citeClicked = new EventEmitter<number>();
+  @Output() regenerate = new EventEmitter<void>();
+
+  html = '';
+  notCovered = false;
+  pages: number[] = [];
+  copied = signal(false);
+
+  ngOnChanges(): void {
+    if (!this.message || this.message.role !== 'ai') return;
+    this.html = formatAnswer(this.message.text);
+    this.pages = [...new Set(this.message.sourcePages ?? [])].sort((a, b) => a - b);
+    this.notCovered = !this.message.isError && isNotCovered(this.message.text);
+  }
+
+  async copy(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(this.message?.text ?? "");
+      this.copied.set(true);
+      setTimeout(() => this.copied.set(false), 1500);
+    } catch {
+      /* clipboard unavailable (insecure context); ignore */
+    }
+  }
 }
