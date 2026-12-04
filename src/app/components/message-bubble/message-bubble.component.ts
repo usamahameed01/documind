@@ -74,6 +74,8 @@ import { IconComponent } from '../icon/icon.component';
     .prose ::ng-deep p + ul, .prose ::ng-deep p + ol { margin-top: -4px; }
     .prose ::ng-deep ul, .prose ::ng-deep ol { margin: 0 0 12px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
     .prose ::ng-deep ul:last-child, .prose ::ng-deep ol:last-child { margin-bottom: 0; }
+    .prose ::ng-deep ul { list-style: disc; }
+    .prose ::ng-deep ol { list-style: decimal; }
     .prose ::ng-deep li::marker { color: var(--faint); }
     .prose ::ng-deep strong { color: var(--text-strong); font-weight: 600; }
     .prose ::ng-deep code { font: 13.5px var(--mono); padding: 1px 5px; border-radius: 4px; background: var(--raise); }

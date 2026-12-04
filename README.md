@@ -1,5 +1,9 @@
 <div align="center">
-  <img src="docs/assets/logo-banner.svg" alt="DocuMind — Ask your PDFs anything, powered by AI" width="600">
+  <img src="docs/assets/banner.png" alt="documind. Ask your PDFs anything, powered by AI" width="100%">
+
+  <p>
+    <a href="https://documind-ivory.vercel.app/"><strong>Live demo</strong></a>
+  </p>
 
   <p>
     <img alt="Angular" src="https://img.shields.io/badge/Angular-21-DD0031?logo=angular&logoColor=white">
@@ -8,24 +12,36 @@
   </p>
 </div>
 
-Upload a PDF, ask it questions in plain English, and get answers grounded in the document — with the source pages cited right alongside them.
+Upload a PDF, ask it questions in plain English, and get answers grounded in the document. Every answer cites the pages it came from, and one click shows you that page so you can check it.
 
-![DocuMind screenshot](docs/assets/screenshot.jpg)
+![documind conversation view with the source panel open](docs/assets/screenshot.png)
+
+<table>
+  <tr>
+    <td width="62%"><img src="docs/assets/screenshot-first-run.png" alt="First run: drop a PDF or open the sample document"></td>
+    <td width="38%"><img src="docs/assets/screenshot-mobile.png" alt="Conversation on a phone"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>First run, with a sample PDF to try</sub></td>
+    <td align="center"><sub>Mobile</sub></td>
+  </tr>
+</table>
 
 ## Features
 
-- **Drag-and-drop upload** — drop a PDF or pick one from your files, up to 50MB
-- **Conversational Q&A** — ask follow-up questions in a chat interface, not a search box
-- **Cited answers** — every response links back to the source pages it was drawn from
-- **Recent documents** — jump back into previously uploaded PDFs without re-uploading
-- **Suggested questions** — quick-start prompts to explore a document immediately after upload
+- **Answers you can verify**: each answer lists the pages it drew on. Click one to open that page of your PDF in the Sources panel.
+- **Readable answers**: paragraphs, lists and bold text instead of raw markdown. When the document doesn't cover a question, the app says so plainly.
+- **Try it without a file**: a sample PDF (a coffee shop help center) and suggested questions on the first screen.
+- **One documents list**: drag and drop or browse to upload, then switch between recent documents from the sidebar.
+- **Demo usage meter**: shows how many of today's questions are left (5 per day, PDFs up to 5 MB and 10 pages).
+- **Works on any screen**: full sidebar on desktop, an icon rail on tablets, and a menu, large tap targets and a bottom sheet for sources on phones.
 
 ## Tech stack
 
 - [Angular 21](https://angular.dev/) with standalone components and signals
-- [Tailwind CSS](https://tailwindcss.com/) for styling
+- [Tailwind CSS](https://tailwindcss.com/) plus component styles, set in [Geist](https://vercel.com/font)
 - [Vitest](https://vitest.dev/) for unit tests
-- A separate Python backend (not in this repo) exposes `/upload`, `/ask`, and `/health` endpoints that this app talks to
+- A separate Python backend (not in this repo) exposes the `/upload`, `/ask` and `/health` endpoints this app calls
 
 ## Getting started
 
@@ -45,7 +61,7 @@ npm start
 
 Then open `http://localhost:4200/` in your browser. The app reloads automatically as you edit source files.
 
-By default the dev environment points at `http://localhost:8000` for the API — update `src/environments/environment.ts` if your backend runs elsewhere.
+By default the dev environment points at `http://localhost:8000` for the API. Update `src/environments/environment.ts` if your backend runs elsewhere.
 
 ### Running tests
 
@@ -68,17 +84,24 @@ Compiles the app and writes optimized build artifacts to `dist/`.
 ```
 src/app/
 ├── components/
-│   ├── header/          # Top bar with logo and status indicator
-│   ├── upload-zone/      # Drag-and-drop PDF upload
-│   ├── document-list/    # Recently uploaded documents
-│   ├── chat-window/       # Conversation view
-│   ├── message-bubble/   # Individual chat messages
-│   └── empty-state/       # Placeholder shown before a document is loaded
+│   ├── sidebar/          # Logo, upload button, documents list and usage meter (icon rail on tablets)
+│   ├── empty-state/      # First-run screen: drop zone, sample PDF and suggested questions
+│   ├── upload-zone/      # Drag-and-drop / tap-to-choose PDF upload
+│   ├── chat-window/      # Document header, conversation and question box
+│   ├── message-bubble/   # A question or an answer, with source chips and actions
+│   ├── source-panel/     # The cited PDF page (side panel, slide-over or bottom sheet)
+│   └── icon/             # Shared stroke icons
 ├── services/
 │   ├── pdf-qa.service.ts     # HTTP calls to the backend (upload/ask/health)
-│   └── chat-store.service.ts # App-wide chat and document state
+│   └── chat-store.service.ts # App-wide state: documents, messages, sources, usage
+├── utils/
+│   └── format-answer.ts  # Turns answer text into safe HTML
 └── models/
-    └── chat.models.ts     # Shared TypeScript interfaces
+    └── chat.models.ts    # Shared TypeScript interfaces
+
+public/
+├── favicon.svg, favicon.ico, apple-touch-icon.png
+└── sample/Northwind-Coffee-Help-Center.pdf   # The sample document on the first screen
 ```
 
 ## Additional resources
